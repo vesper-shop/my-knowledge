@@ -1,4 +1,10 @@
-import { readArticleDocument, resolveLocale, type ArticleSummary } from "@my-knowledge/content";
+import {
+  extractHeadings,
+  markdownParser,
+  readArticleDocument,
+  resolveLocale,
+  type ArticleSummary,
+} from "@my-knowledge/content";
 import { Markdown } from "@my-knowledge/ui";
 import { compileMarkdown } from "@my-knowledge/ui/markdown-compiler";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
@@ -21,6 +27,8 @@ import {
   ArticleNavigationActions,
   ArticleReturnLink,
 } from "@/articles/components/article-navigation-actions";
+import { ArticleOutline } from "@/articles/components/article-outline";
+import { BackToTop } from "@/articles/components/back-to-top";
 import { articleOpenGraphVersion } from "@/articles/components/article-open-graph-card";
 import { ArticlePager } from "@/articles/components/article-pager";
 import type { ExistingArticleEditor } from "@/articles/types";
@@ -32,6 +40,7 @@ import { interfaceLocales } from "@/i18n/registry";
 import { getInterfaceI18n } from "@/i18n/server";
 import { useInterfaceI18n } from "@/i18n/client";
 import { siteAuthor, siteName } from "@/shell/site";
+import { ThemeAction } from "@/theme/components/theme-action";
 
 const articleSearchSchema = z.object({
   edit: z.string().optional(),
@@ -132,6 +141,9 @@ const getArticlePage = createServerFn({ method: "GET" })
       lang: locale === "zh" ? "zh-CN" : locale,
       locale,
       next: adjacentLink(adjacent.next),
+      outline: extractHeadings(markdownParser.parse(document.body)).filter(
+        ({ depth }) => depth === 2 || depth === 3,
+      ),
       previous: adjacentLink(adjacent.previous),
       returnHref,
       structuredData:
@@ -252,7 +264,10 @@ function ArticlePage() {
                   : { enabled: false }
               }
               messages={i18n.messages.article}
-            />
+            >
+              <ThemeAction messages={i18n.messages.shell} />
+              <BackToTop label={i18n.messages.article.backToTop} />
+            </ArticleNavigationActions>
           </ArticleHeader>
         </div>
         <Markdown
@@ -271,6 +286,7 @@ function ArticlePage() {
           />
         )}
         <ReferencePosition key={`${page.id}:${page.locale}`} />
+        <ArticleOutline headings={page.outline} label={i18n.messages.article.contents} />
       </article>
     </div>
   );

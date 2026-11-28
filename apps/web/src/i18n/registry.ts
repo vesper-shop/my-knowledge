@@ -60,6 +60,8 @@ export type InterfaceMessages = {
     codeCopied: string;
     codeCopyFailed: string;
     edit: string;
+    contents: string;
+    backToTop: string;
     titleLabel: string;
     bodyLabel: string;
     tagsLabel: string;

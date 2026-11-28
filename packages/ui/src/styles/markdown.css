@@ -762,12 +762,13 @@
   width: min(100%, 32rem);
   margin-inline: auto 0;
 }
-.markdown-body :is(.markdown-embed, .markdown-article-list).markdown-embed-narrow {
-  width: min(100%, 32rem);
-  margin-inline: auto;
-}
 .markdown-body :is(.markdown-embed, .markdown-article-list).markdown-embed-wide {
   width: 100%;
+}
+.markdown-body :is(.markdown-embed, .markdown-article-list).markdown-embed-narrow,
+.markdown-body .tweet-card.markdown-embed-wide {
+  width: min(100%, 32rem);
+  margin-inline: auto;
 }
 
 .markdown-body .markdown-block-error {
@@ -957,8 +958,8 @@
   --tweet-bg-color-hover: var(--card);
   --tweet-color-blue-primary: var(--primary);
   --tweet-color-blue-secondary: var(--primary);
-  --tweet-body-font-size: 1rem;
-  --tweet-body-line-height: 1.65;
+  --tweet-body-font-size: 0.9375rem;
+  --tweet-body-line-height: 1.6;
   min-width: 0;
   max-width: none;
   padding: 0;
@@ -966,7 +967,7 @@
 }
 
 .markdown-body .tweet-card > article {
-  padding: 1.25rem;
+  padding: 1rem 1.125rem;
 }
 
 .tweet-card-date {

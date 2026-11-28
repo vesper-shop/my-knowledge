@@ -202,7 +202,17 @@ test("renders the current Japanese translation under a Japanese interface", asyn
     .evaluateAll((headings) => headings.map((heading) => heading.id));
   expect(headingIds.every(Boolean)).toBe(true);
   expect(new Set(headingIds).size).toBe(headingIds.length);
-  await expect(page.getByRole("navigation", { name: "目次" })).toHaveCount(0);
+  const outline = page.getByRole("navigation", { name: "目次" });
+  if (testInfo.project.name.startsWith("phone")) await expect(outline).toHaveCount(0);
+  else {
+    const outlineHrefs = await outline
+      .getByRole("link")
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+    const sectionHrefs = await page
+      .locator(".markdown-body :is(h2,h3)")
+      .evaluateAll((headings) => headings.map((heading) => `#${encodeURIComponent(heading.id)}`));
+    expect(outlineHrefs).toEqual(sectionHrefs);
+  }
 
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
@@ -455,7 +465,7 @@ test("matches the design theme and preserves it through a keyboard toggle", asyn
   const dark = testInfo.project.name.includes("dark");
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    dark ? "rgb(17, 20, 19)" : "rgb(246, 246, 242)",
+    dark ? "rgb(10, 11, 11)" : "rgb(246, 246, 242)",
   );
   await expect(page.locator(".markdown-body")).toHaveCSS("font-size", "16px");
   await page.goto("/");
@@ -467,13 +477,13 @@ test("matches the design theme and preserves it through a keyboard toggle", asyn
   await page.keyboard.press("Enter");
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    dark ? "rgb(246, 246, 242)" : "rgb(17, 20, 19)",
+    dark ? "rgb(246, 246, 242)" : "rgb(10, 11, 11)",
   );
   await page.goto("/articles/11111111-1111-4111-8111-111111111111");
   await expect(page.locator(".site-masthead")).toBeHidden();
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    dark ? "rgb(246, 246, 242)" : "rgb(17, 20, 19)",
+    dark ? "rgb(246, 246, 242)" : "rgb(10, 11, 11)",
   );
   await page.screenshot({ path: testInfo.outputPath("theme.png") });
 });

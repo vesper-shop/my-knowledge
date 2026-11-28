@@ -58,6 +58,8 @@ export const ja = {
     codeCopyFailed: "コードをコピーできませんでした。もう一度お試しください。",
     renderingDiagram: "図を描画しています…",
     edit: "編集",
+    contents: "目次",
+    backToTop: "トップへ戻る",
     titleLabel: "タイトル",
     bodyLabel: "本文",
     tagsLabel: "タグ",

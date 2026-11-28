@@ -58,6 +58,8 @@ export const en = {
     codeCopyFailed: "Could not copy the code. Try again.",
     renderingDiagram: "Rendering diagram…",
     edit: "Edit",
+    contents: "Contents",
+    backToTop: "Back to top",
     titleLabel: "Title",
     bodyLabel: "Body",
     tagsLabel: "Tags",

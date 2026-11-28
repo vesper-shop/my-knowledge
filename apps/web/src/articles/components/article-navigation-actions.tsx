@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState, type ReactNode } from "react";
 import { ArticleReturnContext } from "./reading-trail";
 import { Share2, Pencil, Undo2 } from "@my-knowledge/ui/icons";
 
@@ -10,6 +10,7 @@ import type { InterfaceMessages } from "@/i18n/registry";
 
 type ArticleNavigationActionsProps = {
   articleHref: string;
+  children: ReactNode;
   edit: { enabled: false } | { enabled: true; href: string };
   messages: InterfaceMessages["article"];
 };
@@ -31,6 +32,7 @@ export function ArticleReturnLink({ label, returnHref }: ArticleReturnLinkProps)
 
 export function ArticleNavigationActions({
   articleHref,
+  children,
   edit,
   messages,
 }: ArticleNavigationActionsProps) {
@@ -77,6 +79,7 @@ export function ArticleNavigationActions({
           <Pencil aria-hidden="true" />
         </IntentLink>
       ) : null}
+      {children}
     </div>
   );
 }

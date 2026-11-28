@@ -32,7 +32,15 @@ export function TweetCard({ tweet, align }: { tweet: Tweet; align: MarkdownEmbed
     >
       <TweetHeader tweet={post} />
       <TweetBody tweet={post} />
-      {post.mediaDetails?.length ? <TweetMedia tweet={post} /> : null}
+      {post.mediaDetails?.length === 1 ? (
+        post.mediaDetails.map(({ media_url_https: url, original_info: size }) => (
+          <div key={url} style={{ maxWidth: `${(22 * size.width) / size.height}rem` }}>
+            <TweetMedia tweet={post} />
+          </div>
+        ))
+      ) : post.mediaDetails?.length ? (
+        <TweetMedia tweet={post} />
+      ) : null}
       {post.quoted_tweet ? <QuotedTweet tweet={post.quoted_tweet} /> : null}
       <footer className="tweet-card-date">
         <a aria-label={date} href={post.url} rel="noopener noreferrer" target="_blank">

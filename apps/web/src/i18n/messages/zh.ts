@@ -58,6 +58,8 @@ export const zh = {
     codeCopyFailed: "无法复制代码，请重试。",
     renderingDiagram: "正在渲染图表…",
     edit: "编辑",
+    contents: "目录",
+    backToTop: "回到顶部",
     titleLabel: "标题",
     bodyLabel: "正文",
     tagsLabel: "标签",

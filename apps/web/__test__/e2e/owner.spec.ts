@@ -174,9 +174,16 @@ test("keeps article editing aligned with the title without a masthead", async ({
   if (!editBox || !titleBox) throw new Error("Article controls were not measurable");
   expect(editBox.height).toBeGreaterThanOrEqual(testInfo.project.name.includes("phone") ? 36 : 32);
   expect(editBox.x).toBeGreaterThanOrEqual(titleBox.x + titleBox.width);
-  expect(Math.abs(editBox.y + editBox.height / 2 - titleBox.y - titleBox.height / 2)).toBeLessThan(
-    2,
-  );
+  if (testInfo.project.name.includes("phone"))
+    expect(
+      Math.abs(editBox.y + editBox.height / 2 - titleBox.y - titleBox.height / 2),
+    ).toBeLessThan(2);
+  else
+    expect(editBox.x).toBeGreaterThanOrEqual(
+      (await page
+        .locator("#article")
+        .evaluate((article) => article.getBoundingClientRect().right)) + 48,
+    );
   await page.screenshot({ path: testInfo.outputPath("article-edit.png") });
   await edit.focus();
   await expect(edit).toBeFocused();
