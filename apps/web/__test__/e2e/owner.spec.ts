@@ -473,7 +473,7 @@ test("renders article-list metadata cards and stages visibility until Save", asy
   expect(titleBox).not.toBeNull();
   expect(backBox).not.toBeNull();
   if (titleBox && backBox) {
-    if ((page.viewportSize()?.width ?? 0) >= 1024)
+    if ((page.viewportSize()?.width ?? 0) >= 1088)
       expect(backBox.x + backBox.width).toBeLessThanOrEqual(titleBox.x);
     else expect(backBox.y + backBox.height).toBeLessThanOrEqual(titleBox.y);
   }

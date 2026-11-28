@@ -17,8 +17,8 @@ export function ArticleOutline({ headings, label }: { headings: ArticleHeading[]
   return (
     <nav className="article-toc" aria-label={label}>
       <ol>
-        {headings.map(({ depth, id, title }, index) => (
-          <li key={id} data-depth={depth}>
+        {headings.map(({ id, title }, index) => (
+          <li key={id}>
             <a
               href={`#${encodeURIComponent(id)}`}
               title={title}

@@ -167,7 +167,7 @@ test("renders the current Japanese translation under a Japanese interface", asyn
   const returnBox = await returnLink.boundingBox();
   if (!headingBox || !returnBox)
     throw new Error("Article title and return link were not measurable");
-  if ((page.viewportSize()?.width ?? 0) >= 1024)
+  if ((page.viewportSize()?.width ?? 0) >= 1088)
     expect(returnBox.x + returnBox.width).toBeLessThanOrEqual(headingBox.x);
   else expect(returnBox.y + returnBox.height).toBeLessThanOrEqual(headingBox.y);
   await page.screenshot({ path: testInfo.outputPath("title-left-return.png") });
@@ -229,6 +229,17 @@ test("renders the current Japanese translation under a Japanese interface", asyn
   for (const bounds of figureBounds) {
     expect(bounds.left).toBeGreaterThanOrEqual(articleBounds.x - 1);
     expect(bounds.right).toBeLessThanOrEqual(articleBounds.x + articleBounds.width + 1);
+  }
+  if (!testInfo.project.name.startsWith("phone")) {
+    await outline.hover();
+    await expect
+      .poll(() =>
+        outline
+          .getByRole("link")
+          .first()
+          .evaluate((link) => link.getBoundingClientRect().height),
+      )
+      .toBeGreaterThanOrEqual(24);
   }
   const accessibility = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
