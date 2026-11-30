@@ -17,7 +17,6 @@ function wikilink([, target, label]: RegExpMatchArray): ElementContent[] {
   ];
 }
 
-/** `[[article|label]]` text outside code and links becomes an article link. */
 export const markdownWikilinks: Plugin<[], Root> = () => (tree: Root) => {
   visit(tree, "element", (node) => {
     if (node.tagName === "code" || node.tagName === "pre" || node.tagName === "a") return SKIP;

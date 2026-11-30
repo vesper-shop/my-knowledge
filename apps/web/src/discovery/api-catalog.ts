@@ -7,9 +7,7 @@ import {
   articleListQuerySchema,
   articlePatchSchema,
 } from "@/api/articles";
-import { siteDescription, siteName } from "@/shell/site";
-
-const apiDocumentationUrl = "https://github.com/Pleasurecruise/my-knowledge/blob/main/docs/API.md";
+import { apiDocumentationUrl, siteDescription, siteName } from "@/shell/site";
 
 const articleSummarySchema = articleSchema.extend({
   editions: z.object({ zh: articleTextSchema.omit({ markdown: true }) }),

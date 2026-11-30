@@ -8,7 +8,7 @@ import { getPrincipal } from "@/auth/owner";
 import { getInterfaceI18n } from "@/i18n/server";
 import { useInterfaceI18n } from "@/i18n/client";
 import { PageLayout } from "@/shell/page-layout";
-import { siteDescription, siteName } from "@/shell/site";
+import { siteDescription, siteName, siteRepository } from "@/shell/site";
 
 const getHome = createServerFn({ method: "GET" }).handler(async () => {
   const i18n = getInterfaceI18n();
@@ -71,11 +71,7 @@ function HomePage() {
           Design
         </a>
         <a href="/rss.xml">RSS</a>
-        <a
-          href="https://github.com/Pleasurecruise/my-knowledge"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
+        <a href={siteRepository} target="_blank" rel="noopener noreferrer">
           Source code
         </a>
       </footer>

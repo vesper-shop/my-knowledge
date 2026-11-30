@@ -2,13 +2,14 @@ import handler from "@tanstack/react-start/server-entry";
 
 import { readIndex } from "@/articles";
 import { resolveInterfaceI18n } from "./i18n/registry";
+import { apiDocumentationUrl } from "./shell/site";
 
 export { ArticleWriter } from "./articles/writer";
 
 const discoveryLinks = [
   '</.well-known/api-catalog>; rel="api-catalog"',
   '</api/openapi.json>; rel="service-desc"; type="application/vnd.oai.openapi+json"',
-  '<https://github.com/Pleasurecruise/my-knowledge/blob/main/docs/API.md>; rel="service-doc"; type="text/html"',
+  `<${apiDocumentationUrl}>; rel="service-doc"; type="text/html"`,
   '</llms.txt>; rel="describedby"; type="text/plain"',
 ].join(", ");
 
@@ -32,6 +33,11 @@ async function render(request: Request, url: URL) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (request.method === "GET" && url.pathname === "/__void/ready")
+      return Response.json(
+        { ready: true, versionId: env.CF_VERSION_METADATA.id },
+        { headers: { "cache-control": "no-store" } },
+      );
     const articleId = url.pathname.startsWith("/articles/")
       ? url.pathname.slice("/articles/".length)
       : null;

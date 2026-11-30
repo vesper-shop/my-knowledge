@@ -56,10 +56,6 @@ function groupImages<Node extends RootContent>(nodes: Node[]) {
   return grouped;
 }
 
-/**
- * Images load lazily without referrers. A paragraph holding only images becomes a captioned
- * figure; consecutive ones become an `image-stack` rendered by `ImageStack`.
- */
 export const markdownImages: Plugin<[], Root> = () => (tree: Root) => {
   visit(tree, "element", (node) => {
     if (node.tagName === "img")

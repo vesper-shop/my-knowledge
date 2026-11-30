@@ -16,6 +16,7 @@ export default defineConfig({
     name: test ? "my-knowledge-test" : "my-knowledge",
     main: "./src/server.ts",
     workers_dev: false,
+    preview_urls: false,
     routes: test ? [] : [{ pattern: "knowledge.you-find.me", custom_domain: true }],
     assets: { binding: "ASSETS" },
     version_metadata: { binding: "CF_VERSION_METADATA" },
