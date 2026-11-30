@@ -31,6 +31,3 @@ jobs:
 
       - name: Production build
         run: pnpm build
-
-      - name: Wrangler dry run
-        run: pnpm dry-run

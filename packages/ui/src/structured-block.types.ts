@@ -1,14 +1,16 @@
 import type { CodeCopyLabels } from "./code-block";
+import type { ImageStackLabels } from "./image-stack";
 
-export type StructuredBlockLabels = CodeCopyLabels & {
-  canvas: string;
-  canvasRelationships: string;
-  canvasViewport: string;
-  chart: string;
-  diagram: string;
-  renderingDiagram: string;
-  spatialView: string;
-};
+export type StructuredBlockLabels = CodeCopyLabels &
+  ImageStackLabels & {
+    canvas: string;
+    canvasRelationships: string;
+    canvasViewport: string;
+    chart: string;
+    diagram: string;
+    renderingDiagram: string;
+    spatialView: string;
+  };
 
 export type MermaidBlockProps = Pick<StructuredBlockLabels, "diagram" | "renderingDiagram"> & {
   source: string;

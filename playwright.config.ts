@@ -1,10 +1,6 @@
 import { defineConfig } from "@playwright/test";
 
 const baseURL = "http://127.0.0.1:8787";
-const workerCommand = [
-  "apps/web/node_modules/.bin/wrangler dev --local --persist-to apps/web/.wrangler/test-state --config apps/web/dist/server/wrangler.json",
-  `--var SITE_URL:${baseURL}`,
-].join(" ");
 
 export default defineConfig({
   testDir: "apps/web/__test__/e2e",
@@ -21,8 +17,10 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
+    { name: "fixtures", testMatch: /fixtures\.setup\.ts/u },
     {
       name: "desktop-light",
+      dependencies: ["fixtures"],
       testMatch: /(?:publication|dialect|document-embeds)\.spec\.ts/u,
       use: {
         extraHTTPHeaders: { "cf-connecting-ip": "192.0.2.1" },
@@ -32,6 +30,7 @@ export default defineConfig({
     },
     {
       name: "desktop-dark",
+      dependencies: ["fixtures"],
       testMatch: /(?:publication|dialect|document-embeds)\.spec\.ts/u,
       use: {
         extraHTTPHeaders: { "cf-connecting-ip": "192.0.2.2" },
@@ -41,6 +40,7 @@ export default defineConfig({
     },
     {
       name: "phone-light",
+      dependencies: ["fixtures"],
       testMatch: /(?:publication|dialect|document-embeds)\.spec\.ts/u,
       use: {
         extraHTTPHeaders: { "cf-connecting-ip": "192.0.2.3" },
@@ -50,6 +50,7 @@ export default defineConfig({
     },
     {
       name: "phone-dark-reduced-motion",
+      dependencies: ["fixtures"],
       testMatch: /(?:publication|dialect|document-embeds)\.spec\.ts/u,
       use: {
         extraHTTPHeaders: { "cf-connecting-ip": "192.0.2.4" },
@@ -81,7 +82,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `node apps/web/__test__/scripts/seed-local.ts && ${workerCommand}`,
+    command:
+      "rm -rf apps/web/.void/test-state && cd apps/web && KNOWLEDGE_TEST=1 pnpm exec vp preview --host 127.0.0.1 --strictPort",
     reuseExistingServer: false,
     timeout: 180_000,
     url: baseURL,

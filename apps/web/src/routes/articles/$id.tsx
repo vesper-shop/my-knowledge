@@ -99,6 +99,8 @@ const getArticlePage = createServerFn({ method: "GET" })
     }
     const labels = {
       copyCode: i18n.messages.article.copyCode,
+      nextImage: i18n.messages.article.nextImage,
+      previousImage: i18n.messages.article.previousImage,
       codeCopied: i18n.messages.article.codeCopied,
       codeCopyFailed: i18n.messages.article.codeCopyFailed,
       canvas: i18n.messages.article.canvas,

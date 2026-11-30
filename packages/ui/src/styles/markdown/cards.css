@@ -1,0 +1,294 @@
+.diagram-block > div,
+.chart-block > div,
+.chart-block .vega-embed {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.markdown-body .markdown-embed {
+  clear: both;
+  min-width: 0;
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  font-family: var(--type-interface);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  overflow-wrap: anywhere;
+}
+
+.markdown-embed figcaption {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.markdown-body .embed-repo,
+.markdown-body .embed-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  text-decoration: none;
+}
+
+.embed-repo > div,
+.embed-link > div {
+  min-width: 0;
+}
+
+.markdown-body .embed-repo img {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.markdown-body .embed-repo p,
+.markdown-body .embed-link p {
+  margin: 0.4rem 0;
+}
+
+.embed-repo small,
+.embed-link small,
+.markdown-embed-stock small {
+  color: var(--muted-foreground);
+}
+
+.embed-quote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  margin-top: 0.6rem;
+}
+
+.embed-quote strong {
+  font-size: 1.5rem;
+}
+
+.embed-quote span {
+  font-size: 0.8rem;
+}
+
+.embed-up span {
+  color: var(--primary);
+}
+
+.embed-down span,
+.embed-error {
+  color: var(--destructive);
+}
+
+.embed-chart {
+  display: block;
+  width: 100%;
+  height: 6rem;
+  margin: 0.75rem 0;
+  color: var(--primary);
+}
+
+.embed-link strong {
+  display: block;
+}
+
+.markdown-body .embed-link img {
+  width: 6rem;
+  height: 4.5rem;
+  flex-shrink: 0;
+  object-fit: cover;
+  margin: 0;
+  border-radius: var(--radius-md);
+}
+
+.markdown-body .markdown-article-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.markdown-body .markdown-article-list > li {
+  margin: 0;
+  min-width: 0;
+}
+
+.markdown-body .markdown-embed-article {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  margin: 0.5rem 0;
+}
+
+.markdown-body .markdown-embed-article .embed-link {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+.markdown-body .markdown-embed-article .embed-link:hover {
+  background: var(--muted);
+}
+
+.markdown-body .article-card-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.markdown-body .article-card-copy strong {
+  display: block;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.markdown-body .article-card-copy p {
+  margin: 0.125rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.article-document-icon {
+  display: block;
+  position: relative;
+  flex: 0 0 2.75rem;
+  height: 3.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--background);
+}
+
+.article-document-icon::before {
+  content: "";
+  position: absolute;
+  inset: 0.75rem 0.5rem;
+  background: repeating-linear-gradient(to bottom, var(--border) 0 2px, transparent 2px 6px);
+}
+
+.markdown-body .markdown-embed-article .embed-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.markdown-body :is(.markdown-embed, .markdown-article-list).markdown-embed-left {
+  width: min(100%, 32rem);
+  margin-inline: 0 auto;
+}
+
+.markdown-body :is(.markdown-embed, .markdown-article-list).markdown-embed-right {
+  width: min(100%, 32rem);
+  margin-inline: auto 0;
+}
+
+.markdown-body :is(.markdown-embed, .markdown-article-list).markdown-embed-wide {
+  width: 100%;
+}
+
+.markdown-body :is(.markdown-embed, .markdown-article-list).markdown-embed-narrow,
+.markdown-body .tweet-card.markdown-embed-wide {
+  width: min(100%, 32rem);
+  margin-inline: auto;
+}
+
+.markdown-body .markdown-block-error {
+  margin-block: 1.5rem;
+  border-inline-start: 2px solid var(--destructive);
+  padding-inline-start: 1rem;
+}
+
+.markdown-body .markdown-block-error > [role="alert"] {
+  color: var(--destructive);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.markdown-body .markdown-block-error > pre {
+  margin-bottom: 0;
+}
+
+.markdown-body .tweet-card {
+  --tweet-font-family: var(--type-interface);
+  --tweet-font-color: var(--foreground);
+  --tweet-font-color-secondary: var(--muted-foreground);
+  --tweet-border: 1px solid var(--border);
+  --tweet-bg-color: var(--card);
+  --tweet-bg-color-hover: var(--card);
+  --tweet-color-blue-primary: var(--primary);
+  --tweet-color-blue-secondary: var(--primary);
+  --tweet-body-font-size: 0.9375rem;
+  --tweet-body-line-height: 1.6;
+  min-width: 0;
+  max-width: none;
+  padding: 0;
+  border-radius: var(--radius-xl);
+}
+
+.markdown-body .tweet-card > article {
+  padding: 1rem 1.125rem;
+}
+
+.tweet-card-date {
+  margin-top: 0.875rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.tweet-card-date a {
+  color: inherit;
+  text-decoration: none;
+  font-size: var(--tweet-info-font-size);
+  line-height: var(--tweet-info-line-height);
+}
+
+.tweet-card-date a:hover {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+}
+
+.tweet-card a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tweet-card,
+  .tweet-card * {
+    transition: none;
+  }
+}
+
+.markdown-embed-media {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.markdown-embed-media > audio,
+.markdown-embed-media > video {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  border-radius: var(--radius-sm);
+}
+
+.markdown-embed-media > video {
+  max-height: 36rem;
+}
+
+.markdown-embed-media > figcaption {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}

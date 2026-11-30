@@ -10,7 +10,7 @@ type ArtifactComment = { type: "comment"; value: string };
 export type ArtifactElement = {
   type: "element";
   tagName: string;
-  properties: Record<string, string | number | boolean | null | (string | number)[]>;
+  properties: Record<string, string | number | boolean | null | undefined | (string | number)[]>;
   children: (ArtifactElement | ArtifactText | ArtifactComment)[];
 };
 export type CompiledMarkdown = {
@@ -38,6 +38,7 @@ export const artifactElementSchema: z.ZodType<ArtifactElement> = z.lazy(() =>
         z.number(),
         z.boolean(),
         z.null(),
+        z.undefined(),
         z.array(z.union([z.string(), z.number()])),
       ]),
     ),

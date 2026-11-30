@@ -20,10 +20,10 @@
 
 ```sh
 pnpm install
-echo 'VESPER_TOKEN=<token>' > apps/web/.dev.vars
+echo 'VESPER_TOKEN=<token>' > apps/web/.env
 pnpm dev
 ```
 
-TanStack Start on Cloudflare Workers, with R2 and KV · [Documentation](docs/README.md)
+TanStack Start on Cloudflare Workers through Void, with R2 and KV · [Documentation](docs/README.md)
 
 Apache-2.0 · Part of [Vesper](https://github.com/vesper-shop)

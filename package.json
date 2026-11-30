@@ -8,9 +8,6 @@
     "build": "pnpm --filter @my-knowledge/web build",
     "preview": "pnpm --filter @my-knowledge/web preview",
     "deploy": "pnpm --filter @my-knowledge/web deploy",
-    "dry-run": "pnpm --filter @my-knowledge/web dry-run",
-    "d1:migrate:local": "pnpm --filter @my-knowledge/web exec wrangler d1 migrations apply DB --local --persist-to .wrangler/state --config wrangler.json",
-    "d1:migrate:remote": "pnpm --filter @my-knowledge/web exec wrangler d1 migrations apply DB --remote --config wrangler.json",
     "format": "vp fmt",
     "lint": "vp lint",
     "test": "vp test",
@@ -29,5 +26,5 @@
     "typescript": "7.0.2",
     "vite-plus": "1.8.0"
   },
-  "packageManager": "pnpm@12.6.0"
+  "packageManager": "pnpm@12.23.0"
 }

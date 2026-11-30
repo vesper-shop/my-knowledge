@@ -16,6 +16,8 @@ const labels = {
   chart: "Vega-Lite chart",
   diagram: "Mermaid diagram",
   copyCode: "Copy code",
+  nextImage: "Next image",
+  previousImage: "Previous image",
   codeCopied: "Code copied",
   codeCopyFailed: "Copy failed",
   renderingDiagram: "Rendering diagram…",
@@ -29,6 +31,46 @@ function StructuredBlock(props: StructuredBlockProps) {
 }
 
 describe("Markdown", () => {
+  it("frames standalone images and stacks consecutive ones", async () => {
+    const html = renderToStaticMarkup(
+      await renderMarkdown({
+        labels,
+        structuredBlock: StructuredBlock,
+        markdown:
+          '![Lake](https://example.com/a.jpg "Morning lake")\n\nText ![inline](https://example.com/i.jpg) stays.\n\n![One](https://example.com/1.jpg)\n![Two](https://example.com/2.jpg)\n\n![Three](https://example.com/3.jpg)',
+      }),
+    );
+    expect(html).toContain(
+      '<figure class="markdown-figure"><img src="https://example.com/a.jpg" alt="Lake" title="Morning lake" loading="lazy" decoding="async" referrerPolicy="no-referrer"/><figcaption>Morning lake</figcaption></figure>',
+    );
+    expect(html).toContain(
+      '<p>Text <img src="https://example.com/i.jpg" alt="inline" loading="lazy" decoding="async" referrerPolicy="no-referrer"/> stays.</p>',
+    );
+    expect(html.match(/class="image-stack-card"/gu)).toHaveLength(3);
+    expect(html).toContain('aria-label="Next image"');
+    expect(html).toContain('<span aria-live="polite">1 / 3</span>');
+  });
+
+  it("renders callouts, foldable questions and colored marks", async () => {
+    const html = renderToStaticMarkup(
+      await renderMarkdown({
+        labels,
+        structuredBlock: StructuredBlock,
+        markdown:
+          "> [!NOTICE] Outdated\n> Read the newer article.\n\n> [!QA]- Why **Void**?\n> One config for [deploys](https://void.cloud).\n\nA ==mark== and =r=red== note.",
+      }),
+    ).replace(/<svg.*?<\/svg>/gu, "<svg/>");
+    expect(html).toContain(
+      '<div class="callout" data-callout="info" data-collapsible="false"><div class="callout-title"><div class="callout-title-icon" aria-hidden="true"><svg/></div><div class="callout-title-text">Outdated</div></div><div class="callout-content"><p>Read the newer article.</p></div></div>',
+    );
+    expect(html).toContain(
+      '<details class="callout" data-callout="question" data-collapsible="true"><summary class="callout-title"><div class="callout-title-icon" aria-hidden="true"><svg/></div><div class="callout-title-text">Why <strong>Void</strong>?</div>',
+    );
+    expect(html).toContain(
+      '<p>A <mark class="flexible-marker flexible-marker-default">mark</mark> and <mark class="flexible-marker flexible-marker-red">red</mark> note.</p>',
+    );
+  });
+
   it("keeps nested quotes and code markers out of callout detection", async () => {
     const html = renderToStaticMarkup(
       await renderMarkdown({
@@ -37,9 +79,9 @@ describe("Markdown", () => {
         markdown: "> > [!TIP] Nested tip.\n\n> `[!NOTE]` is code.\n\n> [!WARNING] Watch this.",
       }),
     );
-    expect(html.match(/class="callout callout-tip"/gu)).toHaveLength(1);
-    expect(html).not.toContain('class="callout callout-note"');
-    expect(html).toContain('<p class="callout-title">WARNING</p>');
+    expect(html.match(/data-callout="tip"/gu)).toHaveLength(1);
+    expect(html).not.toContain('data-callout="note"');
+    expect(html).toContain('<div class="callout-title-text">Watch this.</div>');
     expect(html).toContain("<code>[!NOTE]</code>");
   });
 
@@ -109,7 +151,7 @@ Read [[target-article|the source]].
 `,
     });
     const html = renderToStaticMarkup(element);
-    expect(html).toContain('class="callout callout-note"');
+    expect(html).toContain('data-callout="note"');
     expect(html).toContain('href="/articles/target-article"');
     expect(html).not.toContain("<script");
     expect(html).not.toContain("javascript:");

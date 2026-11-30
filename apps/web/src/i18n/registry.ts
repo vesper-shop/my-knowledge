@@ -57,6 +57,8 @@ export type InterfaceMessages = {
     spatialView: string;
     renderingDiagram: string;
     copyCode: string;
+    nextImage: string;
+    previousImage: string;
     codeCopied: string;
     codeCopyFailed: string;
     edit: string;

@@ -5,6 +5,7 @@ export {
   Bold,
   Check,
   ChevronLeft,
+  ChevronRight,
   ChevronDown,
   ChevronUp,
   Clock,

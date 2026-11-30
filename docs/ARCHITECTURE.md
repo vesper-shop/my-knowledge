@@ -1,6 +1,6 @@
 # Architecture
 
-One TanStack Start app runs as one Cloudflare Worker through the Cloudflare Vite plugin. Generation/translation run locally. `packages/content` owns schemas and the shared Markdown parser; `packages/ui` owns presentation. Web owns transports, operations and adapters, depending on shared packages.
+One TanStack Start app runs as one Cloudflare Worker through Void (`voidPlugin()` beside the TanStack Start plugin). Generation/translation run locally. `packages/content` owns schemas and the shared Markdown parser; `packages/ui` owns presentation. Web owns transports, operations and adapters, depending on shared packages.
 
 ArticleWriter Durable Objects serialize mutations and rollback; only deletion markers are durable. R2 owns Markdown and the article index (`knowledge/index.json`); KV holds owner sessions and derived caches.
 

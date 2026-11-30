@@ -54,6 +54,8 @@ export const en = {
     canvasRelationships: "Canvas relationships",
     spatialView: "Spatial view",
     copyCode: "Copy code",
+    nextImage: "Next image",
+    previousImage: "Previous image",
     codeCopied: "Code copied",
     codeCopyFailed: "Could not copy the code. Try again.",
     renderingDiagram: "Rendering diagram…",

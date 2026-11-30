@@ -1,7 +1,9 @@
-import type { ElementContent, Root } from "hast";
+import type { Root } from "hast";
 import type { Root as MarkdownRoot } from "mdast";
+import rehypeCallouts from "rehype-callouts";
 import rehypeKatex from "rehype-katex";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
+import remarkFlexibleMarkers from "remark-flexible-markers";
 import remarkRehype from "remark-rehype";
 import { LRUCache } from "lru-cache";
 import type { Plugin } from "unified";
@@ -25,68 +27,25 @@ import {
 } from "./markdown-artifact";
 import { markdownEmoji } from "./markdown-emoji";
 import { renderMarkdownEmbed } from "./markdown-embeds";
+import { markdownImages } from "./markdown-images";
+import { markdownWikilinks } from "./markdown-wikilinks";
 import type { StructuredBlockLabels, StructuredBlockProps } from "./structured-block.types";
 
+const sanitizerTags = defaultSchema.tagNames;
+if (!sanitizerTags) throw new Error("Sanitizer tag names are missing");
 const sanitizerAttributes = defaultSchema.attributes;
 if (!sanitizerAttributes) throw new Error("Sanitizer attributes are missing");
 const sanitizerDivAttributes = sanitizerAttributes.div;
 if (!sanitizerDivAttributes) throw new Error("Sanitizer div attributes are missing");
-const mathSchema = {
+const articleSchema = {
   ...defaultSchema,
+  tagNames: [...sanitizerTags, "mark"],
   attributes: {
     ...defaultSchema.attributes,
     div: [...sanitizerDivAttributes, ["className", /^(?:math|katex)/u]],
     span: [["className", /^(?:math|katex)/u], "ariaHidden"],
+    mark: [["className", /^flexible-marker/u]],
   },
-};
-
-const articleSemantics: Plugin<[], Root> = () => (tree: Root) => {
-  visit(tree, "element", (node) => {
-    if (node.tagName === "code" || node.tagName === "pre" || node.tagName === "a") return SKIP;
-    if (node.tagName === "blockquote") {
-      const paragraph = node.children.find((child) => child.type === "element");
-      const firstText = paragraph?.tagName === "p" ? paragraph.children[0] : undefined;
-      const match =
-        firstText?.type === "text"
-          ? /^\[!(NOTE|TIP|WARNING|IMPORTANT|CAUTION)\]\s*/u.exec(firstText.value)
-          : null;
-      if (match?.[1] && firstText?.type === "text") {
-        node.properties.className = ["callout", `callout-${match[1].toLocaleLowerCase("en-US")}`];
-        firstText.value = firstText.value.slice(match[0].length);
-        node.children.unshift({
-          type: "element",
-          tagName: "p",
-          properties: { className: ["callout-title"] },
-          children: [{ type: "text", value: match[1] }],
-        });
-      }
-    }
-
-    node.children = node.children.flatMap((child): ElementContent[] => {
-      if (child.type !== "text" || !child.value) return [child];
-      const parts: ElementContent[] = [];
-      let offset = 0;
-      const pattern = /\[\[([^\]|\n]+)(?:\|([^\]\n]+))?\]\]/gu;
-      for (const match of child.value.matchAll(pattern)) {
-        const index = match.index;
-        const target = match[1]?.trim();
-        if (index > offset) parts.push({ type: "text", value: child.value.slice(offset, index) });
-        if (target) {
-          parts.push({
-            type: "element",
-            tagName: "a",
-            properties: { href: `/articles/${encodeURIComponent(target)}` },
-            children: [{ type: "text", value: match[2]?.trim() || target }],
-          });
-        }
-        offset = index + match[0].length;
-      }
-      if (offset === 0) return [child];
-      if (offset < child.value.length)
-        parts.push({ type: "text", value: child.value.slice(offset) });
-      return parts;
-    });
-  });
 };
 
 const structuredBlocks: Plugin<[StructuredBlockLabels, DeferredEmbed[]?], Root> =
@@ -255,10 +214,13 @@ async function compileTree(
   const deferredEmbeds: DeferredEmbed[] = [];
   const processor = markdownParser()
     .use(headingAnchors)
+    .use(remarkFlexibleMarkers)
     .use(remarkRehype)
     // IDs come from the heading compiler and remark's prefixed footnotes, not source HTML.
-    .use(rehypeSanitize, { ...mathSchema, clobberPrefix: "" })
-    .use(articleSemantics)
+    .use(rehypeSanitize, { ...articleSchema, clobberPrefix: "" })
+    .use(rehypeCallouts, { theme: "obsidian", aliases: { question: ["qa"], info: ["notice"] } })
+    .use(markdownWikilinks)
+    .use(markdownImages)
     .use(rehypeKatex)
     .use(markdownEmoji)
     .use(structuredBlocks, labels, enrich ? deferredEmbeds : undefined)

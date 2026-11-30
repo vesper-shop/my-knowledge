@@ -6,21 +6,19 @@
   "scripts": {
     "dev": "vp dev",
     "build": "pnpm types && vp build",
-    "build:test": "pnpm types && vp build --mode test",
+    "build:test": "pnpm types && KNOWLEDGE_TEST=1 vp build",
     "preview": "pnpm build && vp preview",
-    "seed:local": "node __test__/scripts/seed-local.ts",
     "test:mcp": "node __test__/scripts/mcp-contract.ts http://localhost:8787/api/mcp",
-    "dry-run": "wrangler deploy --dry-run",
-    "deploy": "pnpm build && wrangler deploy",
-    "types": "wrangler types node_modules/.wrangler-types.d.ts --env-interface CloudflareEnv"
+    "deploy": "void deploy --platform cloudflare",
+    "types": "void prepare"
   },
   "dependencies": {
-    "@milkdown/kit": "7.23.0",
+    "@milkdown/kit": "7.23.1",
     "@modelcontextprotocol/server": "2.4.0",
     "@my-knowledge/content": "workspace:*",
     "@my-knowledge/ui": "workspace:*",
     "@tanstack/react-router": "1.170.46",
-    "@tanstack/react-start": "1.169.7",
+    "@tanstack/react-start": "1.170.0",
     "hast-util-from-html": "2.1.0",
     "katex": "0.19.1",
     "react": "19.3.1",
@@ -30,11 +28,10 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "1.70.2",
     "@tailwindcss/vite": "4.3.5",
     "@vitejs/plugin-react": "6.3.0",
     "tailwindcss": "4.3.5",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
-    "wrangler": "4.169.0"
+    "void": "1.12.2"
   }
 }

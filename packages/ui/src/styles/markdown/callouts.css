@@ -1,0 +1,151 @@
+.markdown-body .callout {
+  --callout-color: var(--primary);
+  margin-block: 1.75rem;
+  padding: 0.875rem 1.25rem;
+  border-left: 3px solid var(--callout-color);
+  border-radius: var(--radius-md);
+  background: var(--muted);
+  color: var(--foreground);
+  font-family: var(--type-interface);
+  font-size: var(--text-body);
+}
+
+.markdown-body
+  .callout:is(
+    [data-callout="abstract"],
+    [data-callout="summary"],
+    [data-callout="tldr"],
+    [data-callout="question"],
+    [data-callout="help"],
+    [data-callout="faq"]
+  ) {
+  --callout-color: var(--matcha);
+}
+
+.markdown-body
+  .callout:is(
+    [data-callout="tip"],
+    [data-callout="hint"],
+    [data-callout="success"],
+    [data-callout="check"],
+    [data-callout="done"]
+  ) {
+  --callout-color: var(--success);
+}
+
+.markdown-body .callout:is([data-callout="important"], [data-callout="example"]) {
+  --callout-color: var(--amber);
+}
+
+.markdown-body .callout:is([data-callout="warning"], [data-callout="attention"]) {
+  --callout-color: var(--warning);
+}
+
+.markdown-body
+  .callout:is(
+    [data-callout="caution"],
+    [data-callout="failure"],
+    [data-callout="missing"],
+    [data-callout="fail"],
+    [data-callout="danger"],
+    [data-callout="error"],
+    [data-callout="bug"]
+  ) {
+  --callout-color: var(--destructive);
+}
+
+.markdown-body .callout:is([data-callout="quote"], [data-callout="cite"]) {
+  --callout-color: var(--muted-foreground);
+}
+
+.markdown-body .callout[data-callout="info"] {
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border));
+  border-left-width: 3px;
+  background: color-mix(in srgb, var(--primary) 8%, var(--background));
+}
+
+.markdown-body .callout-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  color: var(--callout-color);
+  font-weight: 600;
+}
+
+.markdown-body .callout-title-icon,
+.markdown-body .callout-fold-icon {
+  display: flex;
+  flex: none;
+  height: 1lh;
+  align-items: center;
+}
+
+.markdown-body .callout-title-icon svg,
+.markdown-body .callout-fold-icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.markdown-body .callout-title-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.markdown-body details.callout > .callout-title {
+  margin: -0.875rem -1.25rem;
+  padding: 0.875rem 1.25rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.markdown-body details.callout[open] > .callout-title {
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.markdown-body details.callout > .callout-title::-webkit-details-marker {
+  display: none;
+}
+
+.markdown-body details.callout > .callout-title:focus-visible {
+  border-radius: var(--radius-md);
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.markdown-body .callout-fold-icon {
+  color: var(--muted-foreground);
+  transform: rotate(-90deg);
+  transition: transform var(--duration-base) ease;
+}
+
+.markdown-body details.callout[open] .callout-fold-icon {
+  transform: none;
+}
+
+.markdown-body details.callout + details.callout {
+  margin-top: -1rem;
+}
+
+.markdown-body .callout-content {
+  margin-top: 0.5rem;
+  padding-left: 1.5rem;
+}
+
+.markdown-body .callout-content p {
+  margin: 0.3em 0;
+}
+
+.markdown-body .callout-content > :first-child {
+  margin-top: 0;
+}
+
+.markdown-body .callout-content > :last-child {
+  margin-bottom: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .markdown-body .callout-fold-icon {
+    transition: none;
+  }
+}

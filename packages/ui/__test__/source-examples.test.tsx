@@ -15,6 +15,8 @@ const labels = {
   chart: "Chart",
   diagram: "Diagram",
   copyCode: "Copy code",
+  nextImage: "Next image",
+  previousImage: "Previous image",
   codeCopied: "Code copied",
   codeCopyFailed: "Copy failed",
   renderingDiagram: "Rendering",

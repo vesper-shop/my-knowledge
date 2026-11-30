@@ -1,15 +1,12 @@
-import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
+import { voidPlugin } from "void";
 import { defineConfig } from "vite-plus";
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   plugins: [
-    cloudflare({
-      configPath: mode === "test" ? "wrangler.test.json" : "wrangler.json",
-      viteEnvironment: { name: "ssr" },
-    }),
+    voidPlugin(process.env.KNOWLEDGE_TEST === "1" ? { persistTo: ".void/test-state" } : {}),
     tanstackStart(),
     react(),
     tailwindcss(),
@@ -21,4 +18,4 @@ export default defineConfig(({ mode }) => ({
   },
   server: { port: 8787 },
   preview: { port: 8787 },
-}));
+});

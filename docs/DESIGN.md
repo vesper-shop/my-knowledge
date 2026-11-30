@@ -6,7 +6,7 @@ Reading/editing hides language and account controls. The owner expander reveals 
 
 Editors open in Markdown source with read-only Milkdown Preview. Metadata controls measure 32px; writing areas use at least 448px or 65svh, 14px desktop/16px phone text and 1.5 line spacing. Source resizes vertically; preview tables scroll internally.
 
-Silver/slate blue/matcha/amber, with a near-black dark theme, support 16px/1.8 reading with Geist, Geist Mono and Lora. Diagrams wrap labels; tables scroll by keyboard. At ≤720px, table labels/URLs wrap, and search focus has no glow. Code wraps with top-right copy. Annotation arrows follow highlights. Emoji: 2rem; stickers: ≤6rem. Markdown images load lazily without referrers.
+Silver/slate blue/matcha/amber, with a near-black dark theme, support 16px/1.8 reading with Geist, Geist Mono and Lora. Diagrams wrap labels; tables scroll by keyboard. At ≤720px, table labels/URLs wrap, and search focus has no glow. Code wraps with top-right copy. Annotation arrows follow highlights. Emoji: 2rem; stickers: ≤6rem. Markdown images load lazily without referrers; standalone images sit in rounded bordered figures (≤36rem tall), consecutive ones stack as 3:2 cards with previous/next controls. Mermaid takes its palette from theme tokens and re-renders on theme changes. Callouts take type colours from theme tokens; notice/info is a tinted banner, and foldable callouts collapse behind their title.
 
 Tweet cards isolate component styles from prose, stay within 32rem, and use theme tokens, author headers, readable text, media and dates. Images keep aspect ratios, a single image stops at 22rem tall; videos play on demand.
 

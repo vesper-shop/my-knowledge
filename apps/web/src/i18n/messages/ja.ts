@@ -54,6 +54,8 @@ export const ja = {
     canvasRelationships: "Canvas の関係",
     spatialView: "空間ビュー",
     copyCode: "コードをコピー",
+    nextImage: "次の画像",
+    previousImage: "前の画像",
     codeCopied: "コードをコピーしました",
     codeCopyFailed: "コードをコピーできませんでした。もう一度お試しください。",
     renderingDiagram: "図を描画しています…",

@@ -1,0 +1,175 @@
+.structured-block {
+  width: 100%;
+  max-width: 100%;
+  margin-block: 2rem;
+  margin-inline: 0;
+  min-width: 0;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+}
+
+.structured-block svg,
+.structured-block canvas {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+}
+
+.diagram-block > div,
+.chart-block > div {
+  min-height: 12rem;
+  display: grid;
+  place-items: center;
+}
+
+.diagram-block > div {
+  overflow-x: auto;
+  color: var(--muted-foreground);
+  font-family: var(--type-interface);
+  font-size: var(--text-small);
+}
+
+.structured-error {
+  padding: 1rem;
+  border-left: 3px solid var(--destructive);
+  color: var(--destructive);
+}
+
+.canvas-block {
+  overflow: hidden;
+}
+
+.canvas-block figcaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  font-family: var(--type-interface);
+  font-size: 0.78rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.canvas-block figcaption small {
+  color: var(--primary);
+  font-size: 0.65rem;
+}
+
+.canvas-viewport {
+  min-height: 19rem;
+  max-width: 100%;
+  overflow: hidden;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--border));
+  border-radius: var(--radius-md);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 8%, transparent), transparent 55%),
+    radial-gradient(circle, color-mix(in srgb, var(--accent) 20%, transparent) 1px, transparent 1px);
+  background-size:
+    auto,
+    18px 18px;
+}
+
+.canvas-scene {
+  width: 100%;
+  min-width: 0;
+  position: relative;
+}
+
+.canvas-scene__edges {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 4px 4px color-mix(in srgb, var(--foreground) 12%, transparent));
+}
+
+.canvas-scene__edges line {
+  stroke: var(--primary);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.canvas-scene__edges marker path {
+  fill: var(--primary);
+}
+
+.canvas-nodes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.canvas-nodes li {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+  overflow: hidden;
+  padding: clamp(0.5rem, 2vw, 1rem);
+  border: 1px solid color-mix(in srgb, var(--accent) 48%, var(--border));
+  border-radius: var(--radius-md);
+  background: var(--background);
+  box-shadow: var(--shadow-overlay);
+  color: var(--foreground);
+  font-family: var(--type-interface);
+  font-weight: 600;
+}
+
+.canvas-nodes span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.canvas-nodes small {
+  color: var(--primary);
+  font-family: var(--type-code);
+  font-size: 0.65rem;
+}
+
+.canvas-edges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  color: var(--muted-foreground);
+  font-family: var(--type-interface);
+  font-size: 0.75rem;
+  list-style: none;
+}
+
+.canvas-edges li {
+  padding: 0.35rem 0.55rem;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+
+@media (max-width: 30rem) {
+  .canvas-block {
+    padding: 0.75rem;
+  }
+
+  .canvas-viewport {
+    padding: 0.75rem;
+  }
+
+  .canvas-nodes li {
+    gap: 0.25rem;
+    padding: 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .canvas-nodes small {
+    display: none;
+  }
+}

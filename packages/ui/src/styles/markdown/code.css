@@ -1,0 +1,60 @@
+.markdown-body pre {
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 1.75em 0;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--muted);
+  font-family: var(--type-code);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+}
+
+.markdown-body pre.shiki code {
+  display: block;
+  padding-inline: 0;
+}
+
+.markdown-body pre.shiki {
+  background-color: var(--muted) !important;
+  color: var(--foreground);
+}
+
+.markdown-body pre.shiki span {
+  color: color-mix(in srgb, var(--shiki-light) 80%, var(--foreground));
+}
+
+.dark .markdown-body pre.shiki {
+  color: var(--shiki-dark) !important;
+}
+
+.dark .markdown-body pre.shiki span {
+  color: var(--shiki-dark) !important;
+}
+
+.markdown-body pre.shiki code .line {
+  display: inline-block;
+  width: 100%;
+}
+
+.markdown-body :not(pre) > code {
+  padding: 0.15em 0.4em;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--muted);
+  font-family: var(--type-code);
+  font-size: 0.875em;
+  line-height: 1.5;
+}
+
+.markdown-code-block {
+  position: relative;
+  margin: 1.75em 0;
+}
+
+.markdown-body .markdown-code-block > pre {
+  margin: 0;
+  padding-top: 2rem;
+}

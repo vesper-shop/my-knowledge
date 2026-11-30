@@ -4,6 +4,8 @@ const generated = [
   "apps/web/dist/**",
   "apps/web/.tanstack/**",
   "apps/web/.wrangler/**",
+  "apps/web/.void/**",
+  "apps/web/.cloudflare/**",
   "apps/web/src/routeTree.gen.ts",
   ".agents/**",
 ];

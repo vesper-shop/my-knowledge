@@ -54,6 +54,8 @@ export const zh = {
     canvasRelationships: "Canvas 关系",
     spatialView: "空间视图",
     copyCode: "复制代码",
+    nextImage: "下一张图片",
+    previousImage: "上一张图片",
     codeCopied: "代码已复制",
     codeCopyFailed: "无法复制代码，请重试。",
     renderingDiagram: "正在渲染图表…",
