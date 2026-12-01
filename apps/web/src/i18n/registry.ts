@@ -59,6 +59,9 @@ export type InterfaceMessages = {
     copyCode: string;
     nextImage: string;
     previousImage: string;
+    openImage: string;
+    closeImage: string;
+    showImage: string;
     codeCopied: string;
     codeCopyFailed: string;
     edit: string;

@@ -15,6 +15,17 @@ function standaloneImages(node: RootContent) {
 }
 
 function imageFigure(image: Element): Element {
+  const [alt = "", ...modifiers] = String(image.properties.alt ?? "").split("|");
+  let blur = false;
+  for (const modifier of modifiers.map((value) => value.trim().toLowerCase())) {
+    const [width, height] = modifier.split("x");
+    if (modifier === "blur") blur = true;
+    else if (width && /^\d+$/u.test(width)) {
+      image.properties.width = width;
+      if (height && /^\d+$/u.test(height)) image.properties.height = height;
+    }
+  }
+  image.properties.alt = alt.trim();
   const caption = image.properties.title || image.properties.alt;
   const figcaption: Element = {
     type: "element",
@@ -25,7 +36,7 @@ function imageFigure(image: Element): Element {
   return {
     type: "element",
     tagName: "figure",
-    properties: { className: ["markdown-figure"] },
+    properties: { className: ["markdown-figure"], dataBlur: blur },
     children: caption ? [image, figcaption] : [image],
   };
 }
@@ -34,14 +45,13 @@ function groupImages<Node extends RootContent>(nodes: Node[]) {
   const grouped: (Node | Element)[] = [];
   let run: Element[] = [];
   const flush = () => {
-    if (run.length > 1)
+    if (run.length)
       grouped.push({
         type: "element",
-        tagName: "image-stack",
+        tagName: "image-gallery",
         properties: {},
         children: run.map(imageFigure),
       });
-    else if (run[0]) grouped.push(imageFigure(run[0]));
     run = [];
   };
   for (const node of nodes) {
@@ -67,7 +77,7 @@ export const markdownImages: Plugin<[], Root> = () => (tree: Root) => {
   });
   tree.children = groupImages(tree.children);
   visit(tree, "element", (node) => {
-    if (node.tagName === "p") return SKIP;
+    if (node.tagName === "p" || node.tagName === "image-gallery") return SKIP;
     node.children = groupImages(node.children);
   });
 };

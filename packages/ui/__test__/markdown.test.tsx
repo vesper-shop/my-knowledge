@@ -18,6 +18,9 @@ const labels = {
   copyCode: "Copy code",
   nextImage: "Next image",
   previousImage: "Previous image",
+  openImage: "View larger image",
+  closeImage: "Close image",
+  showImage: "Show image",
   codeCopied: "Code copied",
   codeCopyFailed: "Copy failed",
   renderingDiagram: "Rendering diagram…",
@@ -31,24 +34,43 @@ function StructuredBlock(props: StructuredBlockProps) {
 }
 
 describe("Markdown", () => {
-  it("frames standalone images and stacks consecutive ones", async () => {
+  it("frames standalone images and grids consecutive ones", async () => {
     const html = renderToStaticMarkup(
       await renderMarkdown({
         labels,
         structuredBlock: StructuredBlock,
         markdown:
-          '![Lake](https://example.com/a.jpg "Morning lake")\n\nText ![inline](https://example.com/i.jpg) stays.\n\n![One](https://example.com/1.jpg)\n![Two](https://example.com/2.jpg)\n\n![Three](https://example.com/3.jpg)',
+          '![Lake](https://example.com/a.jpg "Morning lake")\n\nText ![inline](https://example.com/i.jpg) stays.\n\n![One|blur](https://example.com/1.jpg)\n![Two|320x200](https://example.com/2.jpg)\n\n![Three](https://example.com/3.jpg)',
       }),
     );
     expect(html).toContain(
-      '<figure class="markdown-figure"><img src="https://example.com/a.jpg" alt="Lake" title="Morning lake" loading="lazy" decoding="async" referrerPolicy="no-referrer"/><figcaption>Morning lake</figcaption></figure>',
+      '<div class="image-gallery" data-count="1"><div class="image-gallery-grid"><div class="image-gallery-cell"><figure class="markdown-figure" data-blur="false"><img src="https://example.com/a.jpg" alt="Lake" title="Morning lake" loading="lazy" decoding="async" referrerPolicy="no-referrer"/><figcaption>Morning lake</figcaption></figure><button type="button" class="image-gallery-open" aria-label="View larger image"></button></div></div></div>',
     );
     expect(html).toContain(
       '<p>Text <img src="https://example.com/i.jpg" alt="inline" loading="lazy" decoding="async" referrerPolicy="no-referrer"/> stays.</p>',
     );
-    expect(html.match(/class="image-stack-card"/gu)).toHaveLength(3);
-    expect(html).toContain('aria-label="Next image"');
-    expect(html).toContain('<span aria-live="polite">1 / 3</span>');
+    expect(html).toContain('<div class="image-gallery" data-count="3">');
+    expect(html.match(/class="image-gallery-cell/gu)).toHaveLength(4);
+    expect(html).toContain(
+      '<div class="image-gallery-cell image-gallery-concealed"><figure class="markdown-figure" data-blur="true"><img src="https://example.com/1.jpg" alt="One"',
+    );
+    expect(html).toContain("Show image</button>");
+    expect(html).toContain(
+      'alt="Two" loading="lazy" decoding="async" referrerPolicy="no-referrer" width="320" height="200"/>',
+    );
+  });
+
+  it("caps image grids at nine cells", async () => {
+    const markdown = Array.from(
+      { length: 11 },
+      (_, index) => `![${index}](https://example.com/${index}.jpg)`,
+    ).join("\n");
+    const html = renderToStaticMarkup(
+      await renderMarkdown({ labels, structuredBlock: StructuredBlock, markdown }),
+    );
+    expect(html).toContain('<div class="image-gallery" data-count="9">');
+    expect(html.match(/class="image-gallery-cell"/gu)).toHaveLength(9);
+    expect(html).toContain("<span>+2</span>");
   });
 
   it("renders callouts, foldable questions and colored marks", async () => {
@@ -461,4 +483,21 @@ it("does not rewrite wiki-like math annotations into article links", async () =>
   expect(html).toContain('href="/articles/real"');
   expect(html).not.toContain('href="/articles/math-only"');
   expect(html).toContain('encoding="application/x-tex">[[math-only]]</annotation>');
+});
+
+it("hides Obsidian comments and links wiki headings", async () => {
+  const html = renderToStaticMarkup(
+    await renderMarkdown({
+      labels,
+      structuredBlock: StructuredBlock,
+      markdown:
+        "Visible %%hidden%% text.\n\n%%\nprivate draft\n%%\n\n[[note#Deep Dive|dive]] and [[#Local Part]].\n\n`%%kept%%`",
+    }),
+  );
+  expect(html).toContain("<p>Visible  text.</p>");
+  expect(html).not.toContain("private draft");
+  expect(html).not.toContain("<p></p>");
+  expect(html).toContain('<a href="/articles/note#deep-dive">dive</a>');
+  expect(html).toContain('<a href="#local-part">Local Part</a>');
+  expect(html).toContain("<code>%%kept%%</code>");
 });

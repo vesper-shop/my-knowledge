@@ -25,6 +25,7 @@ import {
   type DeferredEmbed,
   type MarkdownCache,
 } from "./markdown-artifact";
+import { markdownComments } from "./markdown-comments";
 import { markdownEmoji } from "./markdown-emoji";
 import { renderMarkdownEmbed } from "./markdown-embeds";
 import { markdownImages } from "./markdown-images";
@@ -218,6 +219,7 @@ async function compileTree(
     .use(remarkRehype)
     // IDs come from the heading compiler and remark's prefixed footnotes, not source HTML.
     .use(rehypeSanitize, { ...articleSchema, clobberPrefix: "" })
+    .use(markdownComments)
     .use(rehypeCallouts, { theme: "obsidian", aliases: { question: ["qa"], info: ["notice"] } })
     .use(markdownWikilinks)
     .use(markdownImages)

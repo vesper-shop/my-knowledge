@@ -1,18 +1,21 @@
 import type { ElementContent, Root } from "hast";
 import type { Plugin } from "unified";
+import { createSlug } from "@my-knowledge/content";
 import { SKIP, visit } from "unist-util-visit";
 
 const pattern = /\[\[([^\]|\n]+)(?:\|([^\]\n]+))?\]\]/gu;
 
-function wikilink([, target, label]: RegExpMatchArray): ElementContent[] {
-  const id = target?.trim();
-  if (!id) return [];
+function wikilink([, target = "", label]: RegExpMatchArray): ElementContent[] {
+  const [id = "", heading = ""] = target.split("#", 2).map((value) => value.trim());
+  const anchor = /[\p{L}\p{N}]/u.test(heading) ? `#${createSlug(heading)}` : "";
+  if (!id && !anchor) return [];
+  const path = id ? `/articles/${encodeURIComponent(id)}` : "";
   return [
     {
       type: "element",
       tagName: "a",
-      properties: { href: `/articles/${encodeURIComponent(id)}` },
-      children: [{ type: "text", value: label?.trim() || id }],
+      properties: { href: `${path}${anchor}` },
+      children: [{ type: "text", value: label?.trim() || (id ? target.trim() : heading) }],
     },
   ];
 }

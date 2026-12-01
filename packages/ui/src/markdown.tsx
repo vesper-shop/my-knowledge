@@ -14,7 +14,7 @@ import { unified } from "unified";
 
 import type { ArtifactElement, CompiledMarkdown } from "./markdown-artifact";
 import { CodeBlock } from "./code-block";
-import { ImageStack } from "./image-stack";
+import { ImageGallery } from "./image-gallery";
 import { MarkdownBody } from "./markdown-body";
 import { renderMarkdownEmbed, type ResolvedEmbed } from "./markdown-embeds";
 import type { StructuredBlockLabels, StructuredBlockProps } from "./structured-block.types";
@@ -66,8 +66,8 @@ export function Markdown({ compiled, labels, structuredBlock, embeds, link }: Ma
         components: {
           ...(link ? { a: link } : {}),
           pre: (props: ComponentProps<"pre">) => <CodeBlock {...props} labels={labels} />,
-          "image-stack": ({ children }: { children: ReactNode }) => (
-            <ImageStack labels={labels}>{children}</ImageStack>
+          "image-gallery": ({ children }: { children: ReactNode }) => (
+            <ImageGallery labels={labels}>{children}</ImageGallery>
           ),
           "structured-block": structuredBlock,
           "deferred-embed": ({ embedIndex }: { embedIndex: number }) => {
