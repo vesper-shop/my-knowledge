@@ -67,7 +67,6 @@ const structuredBlocks: Plugin<[StructuredBlockLabels, DeferredEmbed[]?], Root> 
         const source = toString(code);
         let embed: MarkdownEmbed | undefined;
         try {
-          // remark-rehype adds a terminal newline to fenced code text.
           embed = parseMarkdownEmbed(language, source.replace(/\n$/u, ""));
         } catch (error) {
           if (!(error instanceof MarkdownEmbedError)) throw error;
@@ -163,7 +162,6 @@ const highlightCodeBlocks: Plugin<[HighlighterCore], Root> = (highlighter) => (t
       .find((value) => value.startsWith("language-"))
       ?.slice("language-".length);
     if (!language || !languages.includes(language)) return;
-    // remark-rehype appends one newline; it is not part of the authored code.
     const highlighted = highlighter.codeToHast(toString(code).replace(/\n$/u, ""), {
       lang: language,
       defaultColor: false,
@@ -207,11 +205,18 @@ const tableWrappers: Plugin<[], Root> = () => (tree: Root) => {
   });
 };
 
-async function compileTree(
-  labels: StructuredBlockLabels,
-  markdown: string,
-  enrich: boolean,
-): Promise<CompiledMarkdown> {
+const sourceAnchors: Plugin<[], Root> = () => (tree: Root) => {
+  for (const node of tree.children)
+    if (node.type === "element" && node.position)
+      node.properties.dataSourceOffset = node.position.start.offset;
+};
+
+async function compileTree({
+  labels,
+  markdown,
+  enrich,
+  sourceOffsets,
+}: CompilationInput): Promise<CompiledMarkdown> {
   const deferredEmbeds: DeferredEmbed[] = [];
   const processor = markdownParser()
     .use(headingAnchors)
@@ -228,6 +233,7 @@ async function compileTree(
     .use(markdownEmoji)
     .use(structuredBlocks, labels, enrich ? deferredEmbeds : undefined)
     .use(tableWrappers);
+  if (sourceOffsets) processor.use(sourceAnchors);
 
   const { markdownHighlighter } = await import("./markdown-highlighter");
   processor.use(highlightCodeBlocks, await markdownHighlighter);
@@ -240,6 +246,7 @@ type CompilationInput = {
   labels: StructuredBlockLabels;
   markdown: string;
   enrich: boolean;
+  sourceOffsets: boolean;
 };
 
 const privateCompilations = {};
@@ -249,6 +256,7 @@ export async function compileMarkdown({
   labels,
   markdown,
   enrich,
+  sourceOffsets,
   cache,
 }: CompilationInput & { cache?: MarkdownCache | null }): Promise<CompiledMarkdown> {
   const scope = cache ?? privateCompilations;
@@ -271,7 +279,7 @@ export async function compileMarkdown({
           const stored = await cache.get(key);
           if (stored !== null) return compiledMarkdownSchema.parse(JSON.parse(stored));
         }
-        const compiled = await compileTree(context.labels, context.markdown, context.enrich);
+        const compiled = await compileTree(context);
         if (cache && key) {
           const artifact = JSON.stringify(compiled);
           if (new TextEncoder().encode(artifact).byteLength <= 20 * 1024 * 1024)
@@ -282,7 +290,7 @@ export async function compileMarkdown({
     });
     compilations.set(scope, memory);
   }
-  return memory.forceFetch(JSON.stringify([markdown, labels, enrich]), {
-    context: { labels, markdown, enrich },
+  return memory.forceFetch(JSON.stringify([markdown, labels, enrich, sourceOffsets]), {
+    context: { labels, markdown, enrich, sourceOffsets },
   });
 }

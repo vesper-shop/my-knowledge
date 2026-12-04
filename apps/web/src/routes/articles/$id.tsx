@@ -103,6 +103,7 @@ const getArticlePage = createServerFn({ method: "GET" })
       compileMarkdown({
         cache: article.visibility === "public" ? env.KNOWLEDGE_CACHE : null,
         enrich: true,
+        sourceOffsets: false,
         labels,
         markdown: document.body,
       }),

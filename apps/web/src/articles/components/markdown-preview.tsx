@@ -20,7 +20,7 @@ export function MarkdownPreview({
   useEffect(() => {
     let current = true;
     const timer = setTimeout(() => {
-      compileMarkdown({ labels, markdown, enrich: false }).then(
+      compileMarkdown({ labels, markdown, enrich: false, sourceOffsets: true }).then(
         (result) => {
           if (!current) return;
           setCompiled(result);
