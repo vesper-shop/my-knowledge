@@ -13,7 +13,6 @@
     "types": "void prepare"
   },
   "dependencies": {
-    "@milkdown/kit": "7.23.1",
     "@modelcontextprotocol/server": "2.4.0",
     "@my-knowledge/content": "workspace:*",
     "@my-knowledge/ui": "workspace:*",
@@ -29,9 +28,9 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",
-    "@vitejs/plugin-react": "6.3.0",
+    "@vitejs/plugin-react": "6.3.1",
     "tailwindcss": "4.3.5",
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
-    "void": "1.12.2"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
+    "void": "1.13.0"
   }
 }
