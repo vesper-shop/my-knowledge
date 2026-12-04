@@ -272,3 +272,25 @@ it("normalizes Twitter post URLs and rejects non-post or unsafe embeds", () => {
     ),
   ).toThrow("Duplicate");
 });
+
+it("normalizes public Telegram post URLs and rejects other Telegram links", () => {
+  for (const url of [
+    "https://t.me/Example/42",
+    "https://t.me/s/example/42?single",
+    "https://telegram.me/example/42/",
+  ])
+    expect(parseMarkdownEmbed("embed:telegram", `url: ${url}`)).toEqual({
+      kind: "telegram",
+      url: "https://t.me/example/42",
+      align: "wide",
+    });
+  for (const url of [
+    "https://t.me/example",
+    "https://t.me/c/12345/42",
+    "https://t.me/+invite/42",
+    "http://t.me/example/42",
+    "https://t.me.evil.com/example/42",
+    "https://t.me/ex/42",
+  ])
+    expect(() => parseMarkdownEmbed("embed:telegram", `url: ${url}`)).toThrow("Telegram");
+});

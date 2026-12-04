@@ -9,21 +9,23 @@ import {
 import type { Tweet } from "react-tweet/api";
 import type { MarkdownEmbed } from "@my-knowledge/content";
 
-const createdAtFormat = new Intl.DateTimeFormat("en-US", {
-  hour: "numeric",
-  minute: "2-digit",
-  hour12: true,
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-  timeZone: "UTC",
-});
+import { postDateFormat } from "./markdown-embeds";
+import { PostText, type PostTextLabels } from "./post-text";
 
-export function TweetCard({ tweet, align }: { tweet: Tweet; align: MarkdownEmbed["align"] }) {
-  const post = enrichTweet(tweet);
+export function TweetCard({
+  tweet,
+  align,
+  labels,
+}: {
+  tweet: Tweet;
+  align: MarkdownEmbed["align"];
+  labels: PostTextLabels;
+}) {
+  const { note_tweet: _external, ...body } = tweet;
+  const post = enrichTweet(body);
   const createdAt = new Date(post.created_at);
   const parts = Object.fromEntries(
-    createdAtFormat.formatToParts(createdAt).map(({ type, value }) => [type, value]),
+    postDateFormat.formatToParts(createdAt).map(({ type, value }) => [type, value]),
   );
   const date = `${parts.hour}:${parts.minute} ${parts.dayPeriod} · ${parts.month} ${parts.day}, ${parts.year}`;
   return (
@@ -31,7 +33,9 @@ export function TweetCard({ tweet, align }: { tweet: Tweet; align: MarkdownEmbed
       className={`not-prose markdown-embed markdown-embed-twitter markdown-embed-${align} tweet-card`}
     >
       <TweetHeader tweet={post} />
-      <TweetBody tweet={post} />
+      <PostText labels={labels}>
+        <TweetBody tweet={post} />
+      </PostText>
       {post.mediaDetails?.length === 1 ? (
         post.mediaDetails.map(({ media_url_https: url, original_info: size }) => (
           <div key={url} style={{ maxWidth: `${(22 * size.width) / size.height}rem` }}>

@@ -2,6 +2,8 @@ import type { Root } from "hast";
 import type { Root as MarkdownRoot } from "mdast";
 import rehypeCallouts from "rehype-callouts";
 import rehypeKatex from "rehype-katex";
+import rehypeRaw from "rehype-raw";
+import { toString } from "hast-util-to-string";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import remarkFlexibleMarkers from "remark-flexible-markers";
 import remarkRehype from "remark-rehype";
@@ -26,7 +28,6 @@ import {
   type MarkdownCache,
 } from "./markdown-artifact";
 import { markdownComments } from "./markdown-comments";
-import { markdownDetails } from "./markdown-details";
 import { markdownEmoji } from "./markdown-emoji";
 import { renderMarkdownEmbed } from "./markdown-embeds";
 import { markdownImages } from "./markdown-images";
@@ -63,12 +64,11 @@ const structuredBlocks: Plugin<[StructuredBlockLabels, DeferredEmbed[]?], Root> 
       const languageClass = classes.find((value) => value.startsWith("language-"));
       const language = languageClass?.slice("language-".length).toLowerCase();
       if (language?.startsWith("embed:")) {
-        const source = code.children.at(0);
-        if (source?.type !== "text") throw new Error("Embed source is missing");
+        const source = toString(code);
         let embed: MarkdownEmbed | undefined;
         try {
           // remark-rehype adds a terminal newline to fenced code text.
-          embed = parseMarkdownEmbed(language, source.value.replace(/\n$/u, ""));
+          embed = parseMarkdownEmbed(language, source.replace(/\n$/u, ""));
         } catch (error) {
           if (!(error instanceof MarkdownEmbedError)) throw error;
           parent.children[index] = {
@@ -93,6 +93,7 @@ const structuredBlocks: Plugin<[StructuredBlockLabels, DeferredEmbed[]?], Root> 
             (embed.kind === "link" ||
               embed.kind === "github" ||
               embed.kind === "twitter" ||
+              embed.kind === "telegram" ||
               embed.kind === "stock" ||
               embed.kind === "articleList")
           ) {
@@ -114,26 +115,25 @@ const structuredBlocks: Plugin<[StructuredBlockLabels, DeferredEmbed[]?], Root> 
         language !== "json-canvas"
       )
         return;
-      const source = code.children.at(0);
-      if (source?.type !== "text") throw new Error("Structured block source is missing");
+      const source = toString(code);
       let properties: StructuredBlockProps;
       if (language === "mermaid") {
         properties = {
           language,
-          source: source.value,
+          source,
           diagram: labels.diagram,
           renderingDiagram: labels.renderingDiagram,
         };
       } else if (language === "vega" || language === "vega-lite") {
         properties = {
           language,
-          source: source.value,
+          source,
           chart: labels.chart,
         };
       } else {
         properties = {
           language,
-          source: source.value,
+          source,
           canvas: labels.canvas,
           canvasRelationships: labels.canvasRelationships,
           canvasViewport: labels.canvasViewport,
@@ -163,10 +163,8 @@ const highlightCodeBlocks: Plugin<[HighlighterCore], Root> = (highlighter) => (t
       .find((value) => value.startsWith("language-"))
       ?.slice("language-".length);
     if (!language || !languages.includes(language)) return;
-    const source = code.children.at(0);
-    if (source?.type !== "text") throw new Error("Code block source is missing");
     // remark-rehype appends one newline; it is not part of the authored code.
-    const highlighted = highlighter.codeToHast(source.value.replace(/\n$/u, ""), {
+    const highlighted = highlighter.codeToHast(toString(code).replace(/\n$/u, ""), {
       lang: language,
       defaultColor: false,
       themes: { light: "github-light", dark: "github-dark" },
@@ -219,7 +217,7 @@ async function compileTree(
     .use(headingAnchors)
     .use(remarkFlexibleMarkers)
     .use(remarkRehype, { allowDangerousHtml: true })
-    .use(markdownDetails)
+    .use(rehypeRaw)
     // IDs come from the heading compiler and remark's prefixed footnotes, not source HTML.
     .use(rehypeSanitize, { ...articleSchema, clobberPrefix: "" })
     .use(markdownComments)

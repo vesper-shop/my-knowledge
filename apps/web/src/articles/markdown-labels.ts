@@ -11,6 +11,8 @@ export function markdownLabels(messages: InterfaceMessages["article"]): Structur
     closeImage: messages.closeImage,
     showImage: messages.showImage,
     hideImage: messages.hideImage,
+    showMore: messages.showMore,
+    showLess: messages.showLess,
     codeCopied: messages.codeCopied,
     codeCopyFailed: messages.codeCopyFailed,
     canvas: messages.canvas,

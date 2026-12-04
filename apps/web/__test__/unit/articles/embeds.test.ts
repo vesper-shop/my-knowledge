@@ -429,3 +429,98 @@ it.each([
   expect(card).toContain("https://x.com/example/status/12345");
   expect(repositoryCache.put).not.toHaveBeenCalled();
 });
+
+it("completes long posts from the FxEmbed status text and keeps truncated posts when it fails", async () => {
+  const long = { ...tweet, text: "Opening words", note_tweet: { id: "note" } };
+  const status = {
+    tweet: {
+      is_note_tweet: true,
+      raw_text: {
+        text: "Opening words and the rest of the long post #knowledge https://t.co/full",
+        display_text_range: [0, 71],
+        facets: [
+          { type: "hashtag", indices: [44, 54], original: "knowledge" },
+          {
+            type: "url",
+            indices: [55, 71],
+            original: "https://t.co/full",
+            replacement: "https://example.com/full",
+            display: "example.com/full",
+          },
+          { type: "bold", indices: [0, 7] },
+        ],
+      },
+    },
+  };
+  const fetcher = vi
+    .fn()
+    .mockImplementationOnce(async () => Response.json(long))
+    .mockImplementationOnce(async () => Response.json(status));
+  vi.stubGlobal("fetch", fetcher);
+  const embed = {
+    kind: "twitter",
+    url: "https://x.com/example/status/12345",
+    align: "wide",
+  } satisfies Parameters<typeof readEmbed>[0];
+  const complete = await readEmbed(embed);
+  expect(String(fetcher.mock.calls[1]?.[0])).toBe("https://api.fxtwitter.com/status/12345");
+  if (complete.kind !== "tweet") throw new Error("Expected a tweet");
+  expect(complete.tweet.text).toBe(status.tweet.raw_text.text);
+  expect(complete.tweet.note_tweet).toBeFalsy();
+  expect(complete.tweet.entities?.hashtags).toEqual([{ indices: [44, 54], text: "knowledge" }]);
+  expect(complete.tweet.entities?.urls[0]?.expanded_url).toBe("https://example.com/full");
+
+  fetcher
+    .mockImplementationOnce(async () => Response.json(long))
+    .mockImplementationOnce(async () => new Response("unavailable", { status: 503 }));
+  const truncated = await readEmbed({ ...embed, url: "https://x.com/example/status/67890" });
+  if (truncated.kind !== "tweet") throw new Error("Expected a tweet");
+  expect(truncated.tweet.text).toBe("Opening words");
+  expect(truncated.tweet.note_tweet).toEqual({ id: "note" });
+});
+
+it("renders public Telegram channel posts from the embed page", async () => {
+  const page = `<!DOCTYPE html><html><body><div class="tgme_widget_message">
+    <i class="tgme_widget_message_user_photo"><img src="https://cdn4.telesco.pe/file/avatar.jpg"></i>
+    <a class="tgme_widget_message_owner_name" href="https://t.me/example"><span>Example 频道</span></a>
+    <a class="tgme_widget_message_photo_wrap" style="width:400px;background-image:url('https://cdn4.telesco.pe/file/photo.jpg')"></a>
+    <div class="tgme_widget_message_text js-message_text">第一行 <tg-emoji><i class="emoji"><b>⛔️</b></i></tg-emoji><br/><a href="https://example.com/read">read</a> <a href="javascript:alert(1)">bad</a><script>x</script></div>
+    <span class="tgme_widget_message_views">1.2K</span>
+    <a class="tgme_widget_message_date" href="https://t.me/example/42"><time datetime="2025-02-14T01:25:56+00:00">Feb 14</time></a>
+  </div></body></html>`;
+  const fetcher = vi
+    .fn()
+    .mockImplementationOnce(
+      async () => new Response(page, { headers: { "content-type": "text/html; charset=utf-8" } }),
+    )
+    .mockImplementationOnce(
+      async () =>
+        new Response('<div class="tgme_widget_message_error">Post not found</div>', {
+          headers: { "content-type": "text/html" },
+        }),
+    );
+  vi.stubGlobal("fetch", fetcher);
+  const card = JSON.stringify(
+    await readEmbed({ kind: "telegram", url: "https://t.me/example/42", align: "wide" }),
+  );
+  expect(String(fetcher.mock.calls[0]?.[0])).toBe("https://t.me/example/42?embed=1&mode=tme");
+  expect(card).toContain("Example 频道");
+  expect(card).toContain(
+    '{"type":"text","value":"第一行 "},{"type":"text","value":"⛔️"},{"type":"element","tagName":"br"',
+  );
+  expect(card).toContain("https://example.com/read");
+  expect(card).toContain("https://cdn4.telesco.pe/file/photo.jpg");
+  expect(card).toContain("1.2K views");
+  expect(card).not.toMatch(/javascript:|"value":"x"/u);
+  expect(repositoryCache.put).toHaveBeenCalledWith(
+    "embed:telegram:example/42",
+    expect.any(String),
+    {
+      expirationTtl: 3600,
+    },
+  );
+  const missing = JSON.stringify(
+    await readEmbed({ kind: "telegram", url: "https://t.me/example/43", align: "wide" }),
+  );
+  expect(missing).toContain("Telegram post is unavailable");
+});

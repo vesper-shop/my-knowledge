@@ -59,6 +59,8 @@ export const zh = {
     openImage: "查看大图",
     closeImage: "关闭图片",
     showImage: "显示图片",
+    showMore: "展开",
+    showLess: "收起",
     hideImage: "隐藏图片",
     codeCopied: "代码已复制",
     codeCopyFailed: "无法复制代码，请重试。",

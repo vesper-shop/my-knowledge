@@ -1,7 +1,10 @@
 import { sha256Hex } from "@my-knowledge/content";
+import type { ElementContent } from "hast";
 import { fromHtml } from "hast-util-from-html";
+import { select, selectAll } from "hast-util-select";
+import { toString } from "hast-util-to-string";
 import { z } from "zod";
-import type { CardData } from "@my-knowledge/ui";
+import type { CardData, TelegramText } from "@my-knowledge/ui";
 
 const repository = z.object({
   description: z.string().nullable(),
@@ -113,6 +116,71 @@ function parseLink(html: string, url: URL): Extract<CardData, { kind: "link" }> 
   };
 }
 
+const telegramCard = z.object({
+  kind: z.literal("telegram"),
+  channel: z.string().min(1),
+  avatar: z
+    .url()
+    .refine((value) => publicLink(new URL(value)))
+    .nullable(),
+  text: z.array(
+    z.discriminatedUnion("type", [
+      z.object({ type: z.literal("text"), value: z.string() }),
+      z.object({
+        type: z.literal("link"),
+        href: z.url().refine((value) => publicLink(new URL(value))),
+        value: z.string(),
+      }),
+      z.object({ type: z.literal("break") }),
+    ]),
+  ),
+  photos: z.array(z.url().refine((value) => publicLink(new URL(value)))),
+  date: z.iso.datetime({ offset: true }),
+  views: z.string().nullable(),
+});
+
+function telegramText(nodes: ElementContent[]): TelegramText[] {
+  return nodes.flatMap((node): TelegramText[] => {
+    if (node.type === "text") return [{ type: "text", value: node.value }];
+    if (node.type !== "element" || ["script", "style"].includes(node.tagName)) return [];
+    if (node.tagName === "br") return [{ type: "break" }];
+    const href = node.properties.href;
+    if (node.tagName === "a" && typeof href === "string" && URL.canParse(href)) {
+      const url = new URL(href);
+      if (publicLink(url)) return [{ type: "link", href: url.href, value: toString(node) }];
+    }
+    return telegramText(node.children);
+  });
+}
+
+function parseTelegram(html: string): Extract<CardData, { kind: "telegram" }> {
+  const tree = fromHtml(html);
+  if (select(".tgme_widget_message_error", tree))
+    throw new ProviderError("Telegram post is unavailable");
+  const owner = select(".tgme_widget_message_owner_name", tree);
+  const datetime = select(".tgme_widget_message_date time", tree)?.properties.dateTime;
+  if (!owner || typeof datetime !== "string") throw new ProviderError("Telegram post is missing");
+  const avatar = select(".tgme_widget_message_user_photo img", tree)?.properties.src;
+  const views = select(".tgme_widget_message_views", tree);
+  const text = select(".js-message_text", tree);
+  return {
+    kind: "telegram",
+    channel: toString(owner).trim(),
+    avatar: typeof avatar === "string" ? avatar : null,
+    text: text ? telegramText(text.children) : [],
+    photos: selectAll(
+      ".tgme_widget_message_photo_wrap, .tgme_widget_message_video_thumb",
+      tree,
+    ).flatMap((node) => {
+      const style = node.properties.style;
+      const match = typeof style === "string" ? /url\('([^']+)'\)/u.exec(style) : null;
+      return match?.[1] ? [match[1]] : [];
+    }),
+    date: datetime,
+    views: views ? toString(views).trim() : null,
+  };
+}
+
 function stockCard(data: unknown, id: string): CardData {
   const item = chart.parse(data).chart.result[0];
   const quote = item?.indicators.quote[0];
@@ -185,6 +253,17 @@ export const cardProviders = {
     unavailable: "Link preview is unavailable. Open the source to read the page.",
     parse: parseLink,
     render: (data) => linkCard.parse(data),
+  },
+  telegram: {
+    cacheKey: (id) => id,
+    address: (id) => `https://t.me/${id}?embed=1&mode=tme`,
+    accept: "text/html",
+    redirects: false,
+    contentTypes: ["text/html"],
+    ttl: 3600,
+    unavailable: "Telegram post is unavailable. Open Telegram to read the post.",
+    parse: parseTelegram,
+    render: (data) => telegramCard.parse(data),
   },
 } satisfies Record<string, CardProvider>;
 

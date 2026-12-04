@@ -1,8 +1,10 @@
 import type { CodeCopyLabels } from "./code-block";
 import type { ImageGalleryLabels } from "./image-gallery";
+import type { PostTextLabels } from "./post-text";
 
 export type StructuredBlockLabels = CodeCopyLabels &
-  ImageGalleryLabels & {
+  ImageGalleryLabels &
+  PostTextLabels & {
     canvas: string;
     canvasRelationships: string;
     canvasViewport: string;

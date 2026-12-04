@@ -1,5 +1,6 @@
 import type { MarkdownEmbed } from "@my-knowledge/content";
 import type { Tweet } from "react-tweet/api";
+import { siTelegram } from "simple-icons";
 import { layoutArchitecture } from "./architecture";
 import { artifactElementSchema, type ArtifactElement } from "./markdown-artifact";
 
@@ -12,6 +13,11 @@ function element(
 }
 
 export type ArticleCard = { href: string; title: string; description: string };
+
+export type TelegramText =
+  | { type: "text"; value: string }
+  | { type: "link"; href: string; value: string }
+  | { type: "break" };
 
 export type ResolvedEmbed =
   | { kind: "card"; card: ArtifactElement }
@@ -37,7 +43,26 @@ export type CardData =
       language: string;
     }
   | { kind: "stock"; name: string; currency: string; points: { time: number; price: number }[] }
+  | {
+      kind: "telegram";
+      channel: string;
+      avatar: string | null;
+      text: TelegramText[];
+      photos: string[];
+      date: string;
+      views: string | null;
+    }
   | { kind: "error"; message: string };
+
+export const postDateFormat = new Intl.DateTimeFormat("en-US", {
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
 
 export function renderMarkdownEmbed(embed: MarkdownEmbed, data?: CardData): ArtifactElement {
   const properties = {
@@ -128,7 +153,103 @@ export function renderMarkdownEmbed(embed: MarkdownEmbed, data?: CardData): Arti
       properties,
     );
   }
-  if (embed.kind === "twitter") {
+  if (embed.kind === "telegram" && data?.kind === "telegram") {
+    const handle = new URL(embed.url).pathname.split("/")[1];
+    const date = new Date(data.date);
+    return element(
+      "aside",
+      [
+        element(
+          "a",
+          [
+            ...(data.avatar === null
+              ? []
+              : [
+                  element("img", [], {
+                    src: data.avatar,
+                    alt: "",
+                    loading: "lazy",
+                    referrerPolicy: "no-referrer",
+                  }),
+                ]),
+            element("div", [
+              element("strong", [{ type: "text", value: data.channel }]),
+              element("small", [{ type: "text", value: `@${handle}` }]),
+            ]),
+            element("svg", [element("path", [], { d: siTelegram.path })], {
+              viewBox: "0 0 24 24",
+              ariaHidden: "true",
+              fill: `#${siTelegram.hex}`,
+              className: ["telegram-card-brand"],
+            }),
+          ],
+          {
+            href: `https://t.me/${handle}`,
+            target: "_blank",
+            rel: ["noopener", "noreferrer"],
+            className: ["telegram-card-channel"],
+          },
+        ),
+        ...(data.text.length
+          ? [
+              element(
+                "p",
+                data.text.map((part) =>
+                  part.type === "break"
+                    ? element("br", [])
+                    : part.type === "link"
+                      ? element("a", [{ type: "text", value: part.value }], {
+                          href: part.href,
+                          target: "_blank",
+                          rel: ["noopener", "noreferrer"],
+                        })
+                      : { type: "text" as const, value: part.value },
+                ),
+                { className: ["telegram-card-text"], dir: "auto" },
+              ),
+            ].map((text) => element("post-text", [text]))
+          : []),
+        ...(data.photos.length
+          ? [
+              element(
+                "a",
+                data.photos.map((src) =>
+                  element("img", [], {
+                    src,
+                    alt: "",
+                    loading: "lazy",
+                    referrerPolicy: "no-referrer",
+                  }),
+                ),
+                {
+                  href: embed.url,
+                  target: "_blank",
+                  rel: ["noopener", "noreferrer"],
+                  className: ["telegram-card-photos"],
+                  dataCount: Math.min(data.photos.length, 2),
+                },
+              ),
+            ]
+          : []),
+        element("small", [
+          element(
+            "a",
+            [
+              element("time", [{ type: "text", value: postDateFormat.format(date) }], {
+                dateTime: date.toISOString(),
+              }),
+            ],
+            { href: embed.url, target: "_blank", rel: ["noopener", "noreferrer"] },
+          ),
+          ...(data.views === null
+            ? []
+            : [{ type: "text" as const, value: ` · ${data.views} views` }]),
+        ]),
+      ],
+      { className: [...properties.className, "telegram-card"] },
+    );
+  }
+  if (embed.kind === "twitter" || embed.kind === "telegram") {
     const handle = new URL(embed.url).pathname.split("/")[1];
     return element(
       "aside",
@@ -137,7 +258,9 @@ export function renderMarkdownEmbed(embed: MarkdownEmbed, data?: CardData): Arti
           "a",
           [
             element("div", [
-              element("small", [{ type: "text", value: "X / Twitter" }]),
+              element("small", [
+                { type: "text", value: embed.kind === "twitter" ? "X / Twitter" : "Telegram" },
+              ]),
               element("strong", [{ type: "text", value: `@${handle}` }]),
               element("p", [{ type: "text", value: embed.url }]),
             ]),

@@ -12,6 +12,7 @@ export type MarkdownEmbed = { align: Alignment } & (
   | { kind: "stock"; code: string }
   | { kind: "link"; url: string }
   | { kind: "twitter"; url: string }
+  | { kind: "telegram"; url: string }
   | { kind: "articleList"; urls: string[] }
   | {
       kind: "annotation";
@@ -156,6 +157,7 @@ export function parseMarkdownEmbed(language: string, source: string): MarkdownEm
     ![
       "embed:github",
       "embed:twitter",
+      "embed:telegram",
       "embed:stock",
       "embed:link",
       "embed:article",
@@ -327,6 +329,7 @@ export function parseMarkdownEmbed(language: string, source: string): MarkdownEm
   const fieldContracts: Record<string, readonly string[]> = {
     "embed:link": ["url", "align"],
     "embed:twitter": ["url", "align"],
+    "embed:telegram": ["url", "align"],
     "embed:github": ["repo", "align"],
     "embed:stock": ["code", "align"],
     "embed:media": ["type", "src", "poster", "title", "caption", "align"],
@@ -394,6 +397,29 @@ export function parseMarkdownEmbed(language: string, source: string): MarkdownEm
       kind: "twitter",
       align,
       url: `https://x.com/${match[1]?.toLowerCase()}/status/${match[2]}`,
+    };
+  }
+  if (kind === "embed:telegram") {
+    const value = fields.get("url");
+    if (!value || !URL.canParse(value) || /[\s\p{Cc}\\]/u.test(value))
+      throw new MarkdownEmbedError("Telegram embeds require a post URL");
+    const url = new URL(value);
+    const match = /^\/(?:s\/)?([A-Za-z][A-Za-z0-9_]{3,31})\/([1-9][0-9]{0,9})\/?$/u.exec(
+      url.pathname,
+    );
+    if (
+      url.protocol !== "https:" ||
+      url.username ||
+      url.password ||
+      url.port ||
+      !["t.me", "telegram.me"].includes(url.hostname) ||
+      !match
+    )
+      throw new MarkdownEmbedError("Telegram embeds require an HTTPS public channel post URL");
+    return {
+      kind: "telegram",
+      align,
+      url: `https://t.me/${match[1]?.toLowerCase()}/${match[2]}`,
     };
   }
   if (kind === "embed:link") {

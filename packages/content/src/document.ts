@@ -1,7 +1,6 @@
 import { markdownParser } from "./markdown";
 import { visit } from "unist-util-visit";
 
-import { isDetailsHtml } from "./details";
 import { parseMarkdownEmbed } from "./embed";
 import { parse, stringify } from "yaml";
 
@@ -14,6 +13,8 @@ export type ArticleDocumentInput = {
   tags: readonly string[];
   body: string;
 };
+
+const detailsHtml = /^(?:<\/?details(?:\s+open)?\s*>|<summary>[^<]*<\/summary>|[^<])*$/iu;
 
 function normalizeLineEndings(value: string): string {
   return value.replaceAll("\r\n", "\n").replaceAll("\r", "\n").trimEnd();
@@ -38,7 +39,7 @@ export function validateMarkdown(body: string): void {
   if (!body.trim()) throw new Error("Article Markdown requires a body");
   const tree = markdownParser.parse(body);
   visit(tree, "html", (node) => {
-    if (!isDetailsHtml(node.value)) throw new Error("Raw HTML is not supported");
+    if (!detailsHtml.test(node.value)) throw new Error("Raw HTML is not supported");
   });
   visit(tree, (node) => {
     if (

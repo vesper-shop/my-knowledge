@@ -17,6 +17,8 @@ const labels = {
   closeImage: "Close image",
   showImage: "Show image",
   hideImage: "Hide image",
+  showMore: "Show more",
+  showLess: "Show less",
   codeCopied: "Code copied",
   codeCopyFailed: "Copy failed",
   renderingDiagram: "Rendering",

@@ -3,7 +3,7 @@ import { z } from "zod";
 
 export type DeferredEmbed = Extract<
   MarkdownEmbed,
-  { kind: "link" | "github" | "stock" | "twitter" | "articleList" }
+  { kind: "link" | "github" | "stock" | "twitter" | "telegram" | "articleList" }
 >;
 type ArtifactText = { type: "text"; value: string };
 type ArtifactComment = { type: "comment"; value: string };
@@ -60,6 +60,7 @@ export const compiledMarkdownSchema: z.ZodType<CompiledMarkdown> = z.object({
       z.object({ kind: z.literal("stock"), code: z.string(), align }),
       z.object({ kind: z.literal("link"), url: z.string(), align }),
       z.object({ kind: z.literal("twitter"), url: z.string(), align }),
+      z.object({ kind: z.literal("telegram"), url: z.string(), align }),
       z.object({ kind: z.literal("articleList"), urls: z.array(z.string()), align }),
     ]),
   ),

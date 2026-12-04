@@ -59,6 +59,8 @@ export const en = {
     openImage: "View larger image",
     closeImage: "Close image",
     showImage: "Show image",
+    showMore: "Show more",
+    showLess: "Show less",
     hideImage: "Hide image",
     codeCopied: "Code copied",
     codeCopyFailed: "Could not copy the code. Try again.",

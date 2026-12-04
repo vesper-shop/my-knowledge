@@ -1,4 +1,3 @@
-export { detailsClosing, detailsOpening, detailsSummary, isDetailsHtml } from "./details";
 export { MarkdownEmbedError, parseMarkdownEmbed, type MarkdownEmbed } from "./embed";
 export {
   parseArticleDocument,

@@ -19,15 +19,23 @@ export function ArticleEditorWorkspace({
   onChange: (markdown: string) => void;
 }) {
   const labels = useMemo(() => markdownLabels(messages), [messages]);
+  const source = useRef<HTMLTextAreaElement>(null);
   const preview = useRef<HTMLDivElement>(null);
+  const following = useRef<HTMLElement | null>(null);
 
-  function followSource(event: UIEvent<HTMLTextAreaElement>) {
-    const source = event.currentTarget;
-    const target = preview.current;
+  function follow(event: UIEvent<HTMLElement>, target: HTMLElement | null) {
+    const origin = event.currentTarget;
+    if (following.current === origin) {
+      following.current = null;
+      return;
+    }
     if (!target) return;
-    const range = source.scrollHeight - source.clientHeight;
-    target.scrollTop =
-      range > 0 ? (source.scrollTop / range) * (target.scrollHeight - target.clientHeight) : 0;
+    const range = origin.scrollHeight - origin.clientHeight;
+    const next =
+      range > 0 ? (origin.scrollTop / range) * (target.scrollHeight - target.clientHeight) : 0;
+    if (Math.abs(target.scrollTop - next) < 1) return;
+    following.current = target;
+    target.scrollTop = next;
   }
 
   return (
@@ -40,13 +48,15 @@ export function ArticleEditorWorkspace({
         placeholder={messages.writePlaceholder}
         value={markdown}
         onChange={(event) => onChange(event.target.value)}
-        onScroll={followSource}
+        onScroll={(event) => follow(event, preview.current)}
+        ref={source}
       />
       <div
         aria-label={messages.preview}
         className="article-editor-preview"
         ref={preview}
         role="region"
+        onScroll={(event) => follow(event, source.current)}
         tabIndex={0}
       >
         <Suspense fallback={null}>

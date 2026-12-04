@@ -13,6 +13,7 @@ import {
 } from "@my-knowledge/ui";
 
 import { requestCache } from "../request";
+import { completeTweetText } from "./tweet-text";
 
 import {
   cardProviders,
@@ -116,8 +117,10 @@ const readTweet = requestCache(async (id: string): Promise<Tweet | undefined> =>
       return undefined;
     throw error;
   }
-  if (data) await env.KNOWLEDGE_CACHE.put(key, JSON.stringify(data), { expirationTtl: 3600 });
-  return data;
+  if (!data) return data;
+  const tweet = await completeTweetText(data);
+  await env.KNOWLEDGE_CACHE.put(key, JSON.stringify(tweet), { expirationTtl: 3600 });
+  return tweet;
 });
 
 const readArticleCard = requestCache(async (value: string): Promise<ArticleCard | null> => {
@@ -161,6 +164,14 @@ export async function readEmbed(embed: MarkdownEmbed): Promise<ResolvedEmbed> {
           }),
         };
   }
+  if (embed.kind === "telegram")
+    return {
+      kind: "card",
+      card: renderMarkdownEmbed(
+        embed,
+        await readCard("telegram", new URL(embed.url).pathname.slice(1)),
+      ),
+    };
   if (embed.kind === "link")
     return { kind: "card", card: renderMarkdownEmbed(embed, await readCard("link", embed.url)) };
   if (embed.kind === "github")

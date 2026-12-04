@@ -22,6 +22,8 @@ const labels = {
   closeImage: "Close image",
   showImage: "Show image",
   hideImage: "Hide image",
+  showMore: "Show more",
+  showLess: "Show less",
   codeCopied: "Code copied",
   codeCopyFailed: "Copy failed",
   renderingDiagram: "Rendering diagram…",
@@ -93,10 +95,10 @@ describe("Markdown", () => {
       }),
     );
     expect(html).toContain(
-      '<details><summary>Why now</summary>\n<p>First</p>\n<details open=""><summary>Inner</summary>\n<ul>\n<li>a</li>\n</ul>\n</details>\n</details>',
+      '<details>\n<summary>Why now</summary>\n<p>First</p>\n<details open="">\n<summary>Inner</summary>\n<ul>\n<li>a</li>\n</ul>\n</details>\n</details>',
     );
-    expect(html).toContain("<details><summary>Short</summary><p>Body</p></details>");
-    expect(html).not.toMatch(/script|onclick|hidden/u);
+    expect(html).toContain("<details><summary>Short</summary>Body</details>");
+    expect(html).not.toMatch(/script|onclick/u);
   });
 
   it("renders callouts, foldable questions and colored marks", async () => {

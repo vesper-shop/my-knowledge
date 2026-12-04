@@ -59,6 +59,8 @@ export const ja = {
     openImage: "拡大して表示",
     closeImage: "画像を閉じる",
     showImage: "画像を表示",
+    showMore: "もっと見る",
+    showLess: "折りたたむ",
     hideImage: "画像を隠す",
     codeCopied: "コードをコピーしました",
     codeCopyFailed: "コードをコピーできませんでした。もう一度お試しください。",

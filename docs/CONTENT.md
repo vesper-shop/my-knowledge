@@ -2,7 +2,7 @@
 
 Chinese is canonical; translations require its hash. Frontmatter: `title`, `summary`, `tags`. `/articles/{uuid}` supports GFM, math, callouts, footnotes, anchors, Mermaid, Vega and Canvas; invalid blocks show source.
 
-Callouts follow GitHub/Obsidian syntax through `rehype-callouts` (Obsidian types): `> [!TYPE] Optional title`, with `+`/`-` after the type for an open/collapsed foldable callout. GitHub-style `<details>` / `<summary>` HTML blocks (optional `open`, nesting allowed) fold too; summary and inline body are plain text, and submission rejects all other raw HTML. `[!QA]` aliases `question` and `[!NOTICE]` aliases `info`. `==text==` highlights and `=r=text==` colours it (`remark-flexible-markers`; styled keys b, g, r, x). Standalone images become figures captioned by title or alt; consecutive standalone images form one gallery: 2–6 stack as cards, 7+ form a grid. Obsidian alt modifiers apply to standalone images: `![alt|300](src)` or `|300x200` sizes, `|blur` hides behind a reveal button. Plain-text `%%comments%%` never render (code keeps them), and `[[id#Heading|label]]` / `[[#Heading]]` link to heading anchors.
+Callouts follow GitHub/Obsidian syntax through `rehype-callouts` (Obsidian types): `> [!TYPE] Optional title`, with `+`/`-` after the type for an open/collapsed foldable callout. GitHub-style `<details>` / `<summary>` HTML blocks (optional `open`, nesting allowed) fold too; summary and inline body are plain text, and submission rejects all other raw HTML. Rendering parses raw HTML with `rehype-raw` before `rehype-sanitize`, so stored bodies only keep sanitized markup. `[!QA]` aliases `question` and `[!NOTICE]` aliases `info`. `==text==` highlights and `=r=text==` colours it (`remark-flexible-markers`; styled keys b, g, r, x). Standalone images become figures captioned by title or alt; consecutive standalone images form one gallery: 2–6 stack as cards, 7+ form a grid. Obsidian alt modifiers apply to standalone images: `![alt|300](src)` or `|300x200` sizes, `|blur` hides behind a reveal button. Plain-text `%%comments%%` never render (code keeps them), and `[[id#Heading|label]]` / `[[#Heading]]` link to heading anchors.
 
 ## Dialects
 
@@ -12,6 +12,7 @@ Callouts follow GitHub/Obsidian syntax through `rehype-callouts` (Obsidian types
 | ------------ | ------------------------------------------ |
 | github       | `repo: owner/name`                         |
 | twitter      | `url: https://x.com/handle/status/id`      |
+| telegram     | `url: https://t.me/channel/id`             |
 | stock        | `code: AAPL`                               |
 | link         | `url`                                      |
 | article      | 1–50 same-site URLs, optional `url:`       |
@@ -22,7 +23,7 @@ Callouts follow GitHub/Obsidian syntax through `rehype-callouts` (Obsidian types
 | diff         | `title`, `---`, unified diff               |
 | annotation   | `mark`, `note`, `---`, plain text          |
 
-Normalize HTTPS X/Twitter URLs. `react-tweet` supplies native tweet cards. Send JSON Accept/User-Agent: X rejects Workers’ missing User-Agent. GitHub/link/Twitter data caches hourly; stocks cache five minutes. Failures never cache. Article references deduplicate authorized metadata and preserve anchors. Annotations require one mark; optional `color`/`url` style/link notes.
+Normalize HTTPS X/Twitter URLs. `react-tweet` supplies native tweet cards; when syndication marks a long post (`note_tweet`), the keyless FxEmbed status API supplies its full text and entities, and its failure keeps the truncated post with “Show more”. Telegram accepts public channel posts (`t.me` or `telegram.me`, optional `/s/`) normalized to `https://t.me/channel/id`; the card reads the public `?embed=1&mode=tme` page for channel, avatar, text links, photos, date and views. Send JSON Accept/User-Agent: X rejects Workers’ missing User-Agent. GitHub/link/Twitter/Telegram data caches hourly; stocks cache five minutes. Failures never cache. Article references deduplicate authorized metadata and preserve anchors. Annotations require one mark; optional `color`/`url` style/link notes.
 
 ## Source editing
 
