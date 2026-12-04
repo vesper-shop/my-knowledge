@@ -236,26 +236,29 @@ test("points unauthenticated REST and MCP clients at Vesper", async ({
   );
 });
 
-test("previews Markdown without changing the draft", async ({ page }, testInfo) => {
+test("previews Markdown dialects beside the source", async ({ page }, testInfo) => {
   await page.goto("/articles/new");
   await page.getByLabel("标题", { exact: true }).fill("编辑器流程草稿");
   await page.getByLabel("一句话摘要").fill("这是编辑器流程草稿的测试摘要。");
   const source = page.getByRole("textbox", { name: "源码", exact: true });
   const markdown =
-    "## 编辑器标题\n\n**编辑器正文**\n\n| A | B |\n| - | - |\n| 一 | 二 |\n\n```embed:article\nurl: https://knowledge.you-find.me/articles/example\n```";
+    "## 编辑器标题\n\n**编辑器正文**\n\n| A | B |\n| - | - |\n| 一 | 二 |\n\n> [!tip]- 折叠提示\n> 提示正文\n\n<details>\n<summary>折叠原因</summary>\n\n折叠正文\n\n</details>\n\n```embed:article\nurl: https://knowledge.you-find.me/articles/example\n```";
   await source.fill(markdown);
+  const preview = page.getByRole("region", { name: "预览", exact: true });
+  await preview.locator("details:not(.callout) > summary").click();
+  await expect(preview.getByText("折叠正文")).toBeVisible();
   for (const theme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
     await page.evaluate((value) => {
       document.documentElement.dataset.theme = value;
       document.documentElement.classList.toggle("dark", value === "dark");
     }, theme);
-    await page.getByRole("button", { name: "预览", exact: true }).click();
-    const preview = page.locator(".milkdown .ProseMirror");
-    await expect(preview).toHaveAttribute("contenteditable", "false");
     await expect(preview.locator("h2")).toHaveText("编辑器标题");
-    await expect(preview.locator("strong")).toHaveText("编辑器正文");
+    await expect(preview.locator("p > strong")).toHaveText("编辑器正文");
     await expect(preview.locator("table")).toBeVisible();
+    await expect(preview.locator('details.callout[data-callout="tip"] summary')).toContainText(
+      "折叠提示",
+    );
     await page.keyboard.press("Tab");
     await preview.focus();
     await expect(page.locator(":focus-visible")).toBeVisible();
@@ -263,15 +266,9 @@ test("previews Markdown without changing the draft", async ({ page }, testInfo) 
       true,
     );
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-    await page.screenshot({
-      path: testInfo.outputPath(`editor-preview-${theme}.png`),
-      fullPage: true,
-    });
-    await page.getByRole("button", { name: "源码", exact: true }).click();
     await expect(source).toHaveValue(markdown);
-    await source.focus();
     await page.screenshot({
-      path: testInfo.outputPath(`editor-source-${theme}.png`),
+      path: testInfo.outputPath(`editor-${theme}.png`),
       fullPage: true,
     });
   }
@@ -318,19 +315,17 @@ test("creates and edits Chinese content through an English interface and guards 
   await page
     .getByRole("textbox", { name: "Markdown source", exact: true })
     .fill("中文正文。保存以后继续编辑。");
-  await page.getByRole("button", { name: "Markdown source", exact: true }).click();
   const source = page.getByRole("textbox", { name: "Markdown source", exact: true });
   await expect(source).toHaveValue("中文正文。保存以后继续编辑。");
   await source.fill("中文正文。**保存以后继续编辑。**");
-  await page.getByRole("button", { name: "Preview", exact: true }).click();
-  await expect(page.locator(".milkdown .ProseMirror strong")).toHaveText("保存以后继续编辑。");
+  await expect(page.locator(".article-editor-preview strong")).toHaveText("保存以后继续编辑。");
   await page.getByRole("button", { name: "More actions", exact: true }).click();
   await page.getByRole("navigation").getByRole("link", { name: "Explore" }).click();
   await expect(page.getByRole("alertdialog")).toBeVisible();
   await page.getByRole("alertdialog").getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
   await page.getByRole("button", { name: "More actions", exact: true }).click();
-  await expect(page.locator(".milkdown .ProseMirror")).toContainText("中文正文");
+  await expect(page.locator(".article-editor-preview")).toContainText("中文正文");
   await page.screenshot({ path: testInfo.outputPath("authoring-new.png"), fullPage: true });
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.locator("article")).toContainText("中文正文");
@@ -343,15 +338,12 @@ test("creates and edits Chinese content through an English interface and guards 
   await page.getByLabel("标题", { exact: true }).fill("Renamed article");
   await page.getByLabel("一句话摘要").fill("The edited summary.");
   await page.getByRole("textbox", { name: "源码", exact: true }).fill("更新后的中文正文。");
-  await page.getByRole("button", { name: "源码", exact: true }).click();
   await expect(chineseSource).toHaveValue("更新后的中文正文。");
   await chineseSource.fill("更新后的中文正文。\n\n![A preserved image](/logo.png)");
-  await page.getByRole("button", { name: "预览", exact: true }).click();
   await expect(page.getByRole("img", { name: "A preserved image" })).toHaveAttribute(
     "src",
     "/logo.png",
   );
-  await page.getByRole("button", { name: "源码", exact: true }).click();
   await expect(chineseSource).toHaveValue(/!\[A preserved image\]/u);
   await page.screenshot({ path: testInfo.outputPath("authoring-edit.png"), fullPage: true });
   await page.getByRole("button", { name: "保存", exact: true }).click();

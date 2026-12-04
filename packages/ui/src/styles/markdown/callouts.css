@@ -91,26 +91,29 @@
   min-width: 0;
 }
 
+.markdown-body summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.markdown-body summary::-webkit-details-marker {
+  display: none;
+}
+
+.markdown-body summary:focus-visible {
+  border-radius: var(--radius-md);
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
 .markdown-body details.callout > .callout-title {
   margin: -0.875rem -1.25rem;
   padding: 0.875rem 1.25rem;
-  list-style: none;
-  cursor: pointer;
 }
 
 .markdown-body details.callout[open] > .callout-title {
   margin-bottom: 0;
   padding-bottom: 0;
-}
-
-.markdown-body details.callout > .callout-title::-webkit-details-marker {
-  display: none;
-}
-
-.markdown-body details.callout > .callout-title:focus-visible {
-  border-radius: var(--radius-md);
-  outline: 2px solid var(--ring);
-  outline-offset: -2px;
 }
 
 .markdown-body .callout-fold-icon {
@@ -144,8 +147,61 @@
   margin-bottom: 0;
 }
 
+.markdown-body details:not(.callout) {
+  margin-block: 1.5rem;
+  padding: 0 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--muted) 55%, var(--background));
+}
+
+.markdown-body details:not(.callout)[open] {
+  padding-bottom: 0.875rem;
+}
+
+.markdown-body details:not(.callout) > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-inline: -1.25rem;
+  padding: 0.75rem 1.25rem;
+  color: var(--foreground);
+  font-family: var(--type-interface);
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.markdown-body details:not(.callout) > summary::before {
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-inline: 0.125rem;
+  border-right: 1.5px solid var(--muted-foreground);
+  border-bottom: 1.5px solid var(--muted-foreground);
+  content: "";
+  transform: rotate(-45deg);
+  transition: transform var(--duration-base) ease;
+}
+
+.markdown-body details:not(.callout)[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.markdown-body details:not(.callout) > :not(summary) {
+  margin-block: 0.5rem;
+}
+
+.markdown-body details:not(.callout) > summary + * {
+  margin-top: 0;
+}
+
+.markdown-body details:not(.callout) > :last-child:not(summary) {
+  margin-bottom: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .markdown-body .callout-fold-icon {
+  .markdown-body .callout-fold-icon,
+  .markdown-body details:not(.callout) > summary::before {
     transition: none;
   }
 }

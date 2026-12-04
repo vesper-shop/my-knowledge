@@ -3,143 +3,129 @@
 @import "./layout.css";
 
 @layer components {
-  .article-writing-area,
-  .markdown-preview .ProseMirror {
-    min-height: max(28rem, 65svh);
-    font-size: 1rem;
-    line-height: 1.5;
+  .article-editor {
+    width: 100%;
   }
 
-  .markdown-preview .ProseMirror {
-    padding: 1rem;
-    color: var(--foreground);
-    font-family: var(--type-prose);
-    outline: none;
-    overflow-wrap: break-word;
+  .article-editor-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
   }
 
-  .markdown-preview .ProseMirror > :first-child {
-    margin-top: 0;
+  .article-editor-fields {
+    display: grid;
+    margin-top: 1rem;
+    gap: 0.75rem;
   }
 
-  .markdown-preview .ProseMirror p,
-  .markdown-preview .ProseMirror ul,
-  .markdown-preview .ProseMirror ol,
-  .markdown-preview .ProseMirror blockquote,
-  .markdown-preview .ProseMirror pre,
-  .markdown-preview .ProseMirror table {
-    margin-block: 0.65em;
+  .article-editor-field {
+    display: grid;
+    min-width: 0;
+    gap: 0.375rem;
   }
 
-  .markdown-preview .ProseMirror h1,
-  .markdown-preview .ProseMirror h2,
-  .markdown-preview .ProseMirror h3,
-  .markdown-preview .ProseMirror h4,
-  .markdown-preview .ProseMirror h5,
-  .markdown-preview .ProseMirror h6 {
-    margin-top: 1.4em;
-    margin-bottom: 0.4em;
-    font-family: var(--type-prose);
-    font-weight: 600;
-    line-height: 1.4;
-  }
-
-  .markdown-preview .ProseMirror h1 {
-    font-size: 1.75em;
-  }
-  .markdown-preview .ProseMirror h2 {
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 0.3em;
-    font-size: 1.375em;
-  }
-  .markdown-preview .ProseMirror h3 {
-    font-size: 1.2em;
-  }
-  .markdown-preview .ProseMirror ul,
-  .markdown-preview .ProseMirror ol {
-    padding-left: 1.6em;
-  }
-  .markdown-preview .ProseMirror li {
-    margin: 0.2em 0;
-    line-height: inherit;
-  }
-  .markdown-preview .ProseMirror ul {
-    list-style: disc;
-  }
-  .markdown-preview .ProseMirror ol {
-    list-style: decimal;
-  }
-  .markdown-preview .ProseMirror blockquote {
-    border-left: 2px solid var(--muted-foreground);
-    padding-left: 1.25em;
+  .article-editor-field > span {
     color: var(--muted-foreground);
+    font-family: var(--type-code);
+    font-size: 0.625rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
   }
-  .markdown-preview .ProseMirror pre {
-    overflow-x: auto;
+
+  .article-editor-workspace {
+    display: grid;
+    margin-top: 1rem;
+    overflow: hidden;
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
-    background: var(--muted);
-    padding: 1rem;
+    background: var(--background);
   }
-  .markdown-preview .ProseMirror code {
-    font-family: var(--type-code);
-    font-size: 0.875em;
-  }
-  .markdown-preview .ProseMirror :not(pre) > code {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background: var(--muted);
-    padding: 0.15em 0.4em;
-  }
-  .markdown-preview .ProseMirror table {
+
+  .article-editor-source {
+    display: block;
     width: 100%;
-    border-collapse: collapse;
-    font-size: 0.9em;
-    margin: 1.5em 0;
+    min-height: 40svh;
+    padding: 1rem;
+    resize: vertical;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--type-code);
+    font-size: 1rem;
+    line-height: 1.7;
+    outline: none;
+    tab-size: 2;
   }
-  .markdown-preview .ProseMirror th,
-  .markdown-preview .ProseMirror td {
-    border: 1px solid var(--border);
-    padding: 0.5em 0.75em;
-    text-align: left;
-    vertical-align: top;
+
+  .article-editor-source:focus-visible,
+  .article-editor-preview:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--ring);
   }
-  .markdown-preview .ProseMirror th {
-    background: var(--muted);
-    font-weight: 600;
-  }
-  .markdown-preview .ProseMirror hr {
-    margin: 2.5em 0;
-    border: 0;
+
+  .article-editor-preview {
+    min-width: 0;
+    padding: 1.25rem 1rem 2rem;
     border-top: 1px solid var(--border);
-  }
-  .markdown-preview {
-    overflow-x: auto;
-  }
-  .markdown-preview img {
-    max-width: 100%;
-    height: auto;
-  }
-  .markdown-preview .ProseMirror:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: -2px;
+    overflow-wrap: break-word;
+    outline: none;
   }
 
-  @media (max-width: 720px) {
-    .markdown-preview .ProseMirror :is(th, td) {
-      min-width: 8rem;
-      overflow-wrap: anywhere;
+  .article-editor-preview > .markdown-body {
+    max-width: var(--article-measure);
+    margin-inline: auto;
+  }
+
+  @media (min-width: 40rem) {
+    .article-editor-fields {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     }
-  }
 
-  @media (min-width: 640px) {
-    .article-writing-area,
-    .markdown-preview .ProseMirror {
+    .article-editor-fields[data-visibility="true"] {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) 9rem;
+    }
+
+    .article-editor-summary {
+      grid-column: 1 / -1;
+    }
+
+    .article-editor-source {
+      padding: 1.25rem 1.5rem;
       font-size: 0.875rem;
     }
 
-    .markdown-preview .ProseMirror {
-      padding: 1.25rem;
+    .article-editor-preview {
+      padding: 1.5rem 2rem 3rem;
+    }
+  }
+
+  @media (min-width: 64rem), (horizontal-viewport-segments: 2) {
+    .article-editor-workspace {
+      height: max(32rem, calc(100svh - 16rem));
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .article-editor-source,
+    .article-editor-preview {
+      height: 100%;
+      min-height: 0;
+      overflow-y: auto;
+      resize: none;
+      overscroll-behavior: contain;
+    }
+
+    .article-editor-preview {
+      border-top: 0;
+      border-left: 1px solid var(--border);
+    }
+  }
+
+  @media (horizontal-viewport-segments: 2) {
+    .article-editor-workspace {
+      column-gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0));
+    }
+
+    .article-editor-preview {
+      border-left: 0;
     }
   }
 }

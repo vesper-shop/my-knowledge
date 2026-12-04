@@ -29,7 +29,7 @@ export const Route = createFileRoute("/articles/new")({
 function NewArticlePage() {
   const { messages } = useInterfaceI18n();
   return (
-    <div className="page-shell">
+    <div className="page-shell editor-page">
       <ArticleEditorShell messages={messages.article} mode="create" />
     </div>
   );

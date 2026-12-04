@@ -1,74 +1,56 @@
-import { Editor, defaultValueCtx, editorViewOptionsCtx, rootCtx } from "@milkdown/kit/core";
-import { commonmark, codeBlockAttr, imageAttr, imageSchema } from "@milkdown/kit/preset/commonmark";
-import { gfm } from "@milkdown/kit/preset/gfm";
-import { useEffect, useRef, useState } from "react";
+import { Markdown, type CompiledMarkdown } from "@my-knowledge/ui";
+import { compileMarkdown } from "@my-knowledge/ui/markdown-compiler";
+import type { StructuredBlockLabels } from "@my-knowledge/ui/structured-block.types";
+import { useEffect, useState } from "react";
+
+import { ArticleLink } from "./article-link";
+import { StructuredBlock } from "./structured-block";
 
 export function MarkdownPreview({
   markdown,
-  label,
+  labels,
   failure,
 }: {
   markdown: string;
-  label: string;
+  labels: StructuredBlockLabels;
   failure: string;
 }) {
-  const root = useRef<HTMLDivElement>(null);
+  const [compiled, setCompiled] = useState<CompiledMarkdown | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    const element = root.current;
-    if (!element) return;
-    let disposed = false;
-    const editor = Editor.make()
-      .config((ctx) => {
-        ctx.set(rootCtx, element);
-        ctx.set(defaultValueCtx, markdown);
-        ctx.update(editorViewOptionsCtx, (options) => ({
-          ...options,
-          editable: () => false,
-          attributes: {
-            "aria-label": label,
-            "aria-readonly": "true",
-            "aria-multiline": "true",
-            tabindex: "0",
-          },
-        }));
-        ctx.set(imageAttr.key, () => ({ loading: "lazy", referrerpolicy: "no-referrer" }));
-        ctx.set(codeBlockAttr.key, () => ({ pre: { tabindex: "0" }, code: {} }));
-        ctx.update(imageSchema.key, (schema) => (context) => ({
-          ...schema(context),
-          parseMarkdown: {
-            match: (node) => node.type === "image",
-            runner: (state, node, type) => {
-              state.addNode(type, { src: node.url, alt: node.alt ?? "", title: node.title ?? "" });
-            },
-          },
-        }));
-      })
-      .use(commonmark)
-      .use(gfm);
-    const ready = editor.create();
-    void ready.catch(() => {
-      if (!disposed) setFailed(true);
-    });
+    let current = true;
+    const timer = setTimeout(() => {
+      compileMarkdown({ labels, markdown, enrich: false }).then(
+        (result) => {
+          if (!current) return;
+          setCompiled(result);
+          setFailed(false);
+        },
+        () => {
+          if (current) setFailed(true);
+        },
+      );
+    }, 150);
     return () => {
-      disposed = true;
-      void ready
-        .then(
-          () => editor.destroy(),
-          // Initialization failures are already presented above.
-          () => undefined,
-        )
-        .catch(() => console.error("Markdown preview cleanup failed"));
+      current = false;
+      clearTimeout(timer);
     };
-  }, [markdown, label]);
+  }, [labels, markdown]);
   return (
-    <div className="markdown-preview">
+    <>
       {failed ? (
-        <p role="status" className="p-4 text-sm text-destructive">
+        <p role="status" className="mb-4 text-sm text-destructive">
           {failure}
         </p>
       ) : null}
-      <div ref={root} />
-    </div>
+      {compiled ? (
+        <Markdown
+          compiled={compiled}
+          labels={labels}
+          link={ArticleLink}
+          structuredBlock={StructuredBlock}
+        />
+      ) : null}
+    </>
   );
 }

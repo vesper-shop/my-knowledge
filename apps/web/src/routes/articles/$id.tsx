@@ -19,6 +19,7 @@ import {
   localizeArticles,
   readEmbed,
 } from "@/articles";
+import { markdownLabels } from "@/articles/markdown-labels";
 import { articleReturnHref } from "@/articles/navigation";
 import { ArticleAddress } from "@/articles/components/article-address";
 import { ArticleHeader } from "@/articles/components/article-header";
@@ -97,23 +98,7 @@ const getArticlePage = createServerFn({ method: "GET" })
       };
       return { editor, editorLocale: requestedLocale };
     }
-    const labels = {
-      copyCode: i18n.messages.article.copyCode,
-      nextImage: i18n.messages.article.nextImage,
-      previousImage: i18n.messages.article.previousImage,
-      openImage: i18n.messages.article.openImage,
-      closeImage: i18n.messages.article.closeImage,
-      showImage: i18n.messages.article.showImage,
-      codeCopied: i18n.messages.article.codeCopied,
-      codeCopyFailed: i18n.messages.article.codeCopyFailed,
-      canvas: i18n.messages.article.canvas,
-      canvasRelationships: i18n.messages.article.canvasRelationships,
-      canvasViewport: i18n.messages.article.canvasViewport,
-      chart: i18n.messages.article.chart,
-      diagram: i18n.messages.article.diagram,
-      renderingDiagram: i18n.messages.article.renderingDiagram,
-      spatialView: i18n.messages.article.spatialView,
-    };
+    const labels = markdownLabels(i18n.messages.article);
     const [compiled, adjacent] = await Promise.all([
       compileMarkdown({
         cache: article.visibility === "public" ? env.KNOWLEDGE_CACHE : null,
@@ -230,7 +215,7 @@ function ArticlePage() {
     const editorI18n = interfaceLocales.find((entry) => entry.code === page.editorLocale);
     if (!editorI18n) throw new Error("Editor interface locale is not registered");
     return (
-      <div className="page-shell" data-article-id={page.editor.id}>
+      <div className="page-shell editor-page" data-article-id={page.editor.id}>
         {tags}
         <ArticleAddress id={page.editor.id} />
         <ArticleEditorShell

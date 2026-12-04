@@ -26,6 +26,7 @@ import {
   type MarkdownCache,
 } from "./markdown-artifact";
 import { markdownComments } from "./markdown-comments";
+import { markdownDetails } from "./markdown-details";
 import { markdownEmoji } from "./markdown-emoji";
 import { renderMarkdownEmbed } from "./markdown-embeds";
 import { markdownImages } from "./markdown-images";
@@ -43,6 +44,7 @@ const articleSchema = {
   tagNames: [...sanitizerTags, "mark"],
   attributes: {
     ...defaultSchema.attributes,
+    details: ["open"],
     div: [...sanitizerDivAttributes, ["className", /^(?:math|katex)/u]],
     span: [["className", /^(?:math|katex)/u], "ariaHidden"],
     mark: [["className", /^flexible-marker/u]],
@@ -216,7 +218,8 @@ async function compileTree(
   const processor = markdownParser()
     .use(headingAnchors)
     .use(remarkFlexibleMarkers)
-    .use(remarkRehype)
+    .use(remarkRehype, { allowDangerousHtml: true })
+    .use(markdownDetails)
     // IDs come from the heading compiler and remark's prefixed footnotes, not source HTML.
     .use(rehypeSanitize, { ...articleSchema, clobberPrefix: "" })
     .use(markdownComments)

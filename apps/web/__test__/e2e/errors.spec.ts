@@ -53,7 +53,6 @@ test("keeps stored invalid embeds readable and editable", async ({ page }, testI
   await page.screenshot({ path: testInfo.outputPath("invalid-embed-light.png"), fullPage: true });
   await page.locator(".article-edit").click();
   await expect(page.locator("#article-title")).toHaveValue("Reading recovery");
-  await page.getByRole("button", { name: "源码", exact: true }).click();
   await expect(page.locator("textarea")).toHaveValue(/id: removed-target/u);
   expect(errors).toEqual([]);
 });

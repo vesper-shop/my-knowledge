@@ -21,6 +21,7 @@ const labels = {
   openImage: "View larger image",
   closeImage: "Close image",
   showImage: "Show image",
+  hideImage: "Hide image",
   codeCopied: "Code copied",
   codeCopyFailed: "Copy failed",
   renderingDiagram: "Rendering diagram…",
@@ -34,7 +35,7 @@ function StructuredBlock(props: StructuredBlockProps) {
 }
 
 describe("Markdown", () => {
-  it("frames standalone images and grids consecutive ones", async () => {
+  it("frames standalone images and stacks consecutive ones", async () => {
     const html = renderToStaticMarkup(
       await renderMarkdown({
         labels,
@@ -44,15 +45,15 @@ describe("Markdown", () => {
       }),
     );
     expect(html).toContain(
-      '<div class="image-gallery" data-count="1"><div class="image-gallery-grid"><div class="image-gallery-cell"><figure class="markdown-figure" data-blur="false"><img src="https://example.com/a.jpg" alt="Lake" title="Morning lake" loading="lazy" decoding="async" referrerPolicy="no-referrer"/><figcaption>Morning lake</figcaption></figure><button type="button" class="image-gallery-open" aria-label="View larger image"></button></div></div></div>',
+      '<div class="image-gallery" data-layout="single"><div class="image-gallery-grid"><div class="image-gallery-cell"><figure class="markdown-figure" data-blur="false"><img src="https://example.com/a.jpg" alt="Lake" title="Morning lake" loading="lazy" decoding="async" referrerPolicy="no-referrer"/><figcaption>Morning lake</figcaption></figure><button type="button" class="image-gallery-open" aria-label="View larger image"></button></div></div></div>',
     );
     expect(html).toContain(
       '<p>Text <img src="https://example.com/i.jpg" alt="inline" loading="lazy" decoding="async" referrerPolicy="no-referrer"/> stays.</p>',
     );
-    expect(html).toContain('<div class="image-gallery" data-count="3">');
+    expect(html).toContain('<div class="image-gallery" data-layout="stack">');
     expect(html.match(/class="image-gallery-cell/gu)).toHaveLength(4);
     expect(html).toContain(
-      '<div class="image-gallery-cell image-gallery-concealed"><figure class="markdown-figure" data-blur="true"><img src="https://example.com/1.jpg" alt="One"',
+      '<div class="image-gallery-cell image-gallery-concealed" data-depth="0"><figure class="markdown-figure" data-blur="true"><img src="https://example.com/1.jpg" alt="One"',
     );
     expect(html).toContain("Show image</button>");
     expect(html).toContain(
@@ -60,17 +61,42 @@ describe("Markdown", () => {
     );
   });
 
-  it("caps image grids at nine cells", async () => {
-    const markdown = Array.from(
-      { length: 11 },
-      (_, index) => `![${index}](https://example.com/${index}.jpg)`,
-    ).join("\n");
+  it("stacks up to six images and grids more, capped at nine cells", async () => {
+    const render = async (length: number) =>
+      renderToStaticMarkup(
+        await renderMarkdown({
+          labels,
+          structuredBlock: StructuredBlock,
+          markdown: Array.from(
+            { length },
+            (_, index) => `![${index}](https://example.com/${index}.jpg)`,
+          ).join("\n"),
+        }),
+      );
+    const stack = await render(6);
+    expect(stack).toContain('<div class="image-gallery" data-layout="stack">');
+    expect(stack.match(/data-depth="0"/gu)).toHaveLength(1);
+    expect(stack).toContain('<span aria-live="polite">1 / 6</span>');
+    const grid = await render(11);
+    expect(grid).toContain('<div class="image-gallery" data-layout="grid">');
+    expect(grid.match(/class="image-gallery-cell"/gu)).toHaveLength(9);
+    expect(grid).toContain("<span>+2</span>");
+  });
+
+  it("folds details blocks and keeps other raw HTML out", async () => {
     const html = renderToStaticMarkup(
-      await renderMarkdown({ labels, structuredBlock: StructuredBlock, markdown }),
+      await renderMarkdown({
+        labels,
+        structuredBlock: StructuredBlock,
+        markdown:
+          '<details>\n<summary>Why now</summary>\n\nFirst\n\n<details open>\n<summary>Inner</summary>\n\n- a\n\n</details>\n\n</details>\n\n<details><summary>Short</summary>Body</details>\n\n<script>alert(1)</script>\n\n<div onclick="x">hidden</div>',
+      }),
     );
-    expect(html).toContain('<div class="image-gallery" data-count="9">');
-    expect(html.match(/class="image-gallery-cell"/gu)).toHaveLength(9);
-    expect(html).toContain("<span>+2</span>");
+    expect(html).toContain(
+      '<details><summary>Why now</summary>\n<p>First</p>\n<details open=""><summary>Inner</summary>\n<ul>\n<li>a</li>\n</ul>\n</details>\n</details>',
+    );
+    expect(html).toContain("<details><summary>Short</summary><p>Body</p></details>");
+    expect(html).not.toMatch(/script|onclick|hidden/u);
   });
 
   it("renders callouts, foldable questions and colored marks", async () => {

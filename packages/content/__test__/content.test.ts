@@ -89,6 +89,22 @@ describe("article documents", () => {
       parseArticleDocument(zh.replace("# 确定性系统", "<script>alert(1)</script>")),
     ).toThrow("Raw HTML");
     expect(() =>
+      parseArticleDocument(
+        zh.replace(
+          "# 确定性系统",
+          "<details>\n<summary>Why <b>now</b></summary>\n\nBody\n\n</details>",
+        ),
+      ),
+    ).toThrow("Raw HTML");
+    expect(() =>
+      parseArticleDocument(
+        zh.replace(
+          "# 确定性系统",
+          "<details open>\n<summary>Why</summary>\n\nBody\n\n</details>\n\n<details><summary>Short</summary>Body</details>",
+        ),
+      ),
+    ).not.toThrow();
+    expect(() =>
       parseArticleDocument(zh.replace("# 确定性系统", "[open](javascript:alert(1))")),
     ).toThrow("Executable URLs");
   });

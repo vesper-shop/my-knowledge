@@ -1,6 +1,7 @@
 import { markdownParser } from "./markdown";
 import { visit } from "unist-util-visit";
 
+import { isDetailsHtml } from "./details";
 import { parseMarkdownEmbed } from "./embed";
 import { parse, stringify } from "yaml";
 
@@ -36,8 +37,8 @@ function validateFrontmatterOrder(source: string): void {
 export function validateMarkdown(body: string): void {
   if (!body.trim()) throw new Error("Article Markdown requires a body");
   const tree = markdownParser.parse(body);
-  visit(tree, "html", () => {
-    throw new Error("Raw HTML is not supported");
+  visit(tree, "html", (node) => {
+    if (!isDetailsHtml(node.value)) throw new Error("Raw HTML is not supported");
   });
   visit(tree, (node) => {
     if (

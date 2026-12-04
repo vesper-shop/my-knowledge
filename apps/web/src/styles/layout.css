@@ -789,3 +789,18 @@ main:focus {
     height: 1rem;
   }
 }
+
+.page-shell.editor-page {
+  max-width: 112rem;
+  padding-inline: 2.5rem;
+}
+@media (max-width: 720px) {
+  .page-shell.editor-page {
+    padding-inline: 1.5rem;
+  }
+}
+@media (max-width: 480px) {
+  .page-shell.editor-page {
+    padding-inline: 1rem;
+  }
+}

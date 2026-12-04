@@ -18,18 +18,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@my-knowledge/ui/components/select";
-import { Code2, Eye, Save, X } from "@my-knowledge/ui/icons";
+import { Save, X } from "@my-knowledge/ui/icons";
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 
 import { articleReturnHref } from "@/articles/navigation";
 import type { ArticleEditorProps } from "@/articles/types";
+import { ArticleEditorWorkspace } from "./article-editor-workspace";
 import { DeleteAction } from "./delete-action";
-
-const MarkdownPreview = lazy(() =>
-  import("./markdown-preview").then((module) => ({ default: module.MarkdownPreview })),
-);
 
 const saveResponseSchema = z.object({ article: z.object({ id: z.string() }) });
 
@@ -50,7 +47,6 @@ export function ArticleEditor(props: ArticleEditorProps) {
   const [title, setTitle] = useState(initialTitle);
   const [summary, setSummary] = useState(initialSummary);
   const [markdown, setMarkdown] = useState(initialBody);
-  const [editorMode, setEditorMode] = useState<"preview" | "source">("source");
   const [tags, setTags] = useState(initialTags.join(", "));
   const [saving, setSaving] = useState(false);
   const [visibility, setVisibility] = useState(article?.visibility ?? "public");
@@ -174,16 +170,20 @@ export function ArticleEditor(props: ArticleEditorProps) {
   return (
     <section
       aria-label={messages.bodyLabel}
-      className="mx-auto w-full"
+      className="article-editor"
       id="article"
       lang={article?.locale ?? "zh"}
+      onKeyDown={(event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
+          event.preventDefault();
+          void save();
+        }
+      }}
     >
-      <div className="flex flex-row flex-wrap items-center gap-x-2 gap-y-1">
-        <div className="min-w-0 flex-1">
-          <h1 className="font-medium text-xl leading-snug tracking-normal text-foreground sm:text-2xl sm:leading-tight">
-            {title.trim() || messages.titleLabel}
-          </h1>
-        </div>
+      <header className="article-editor-header">
+        <h1 className="min-w-0 flex-1 truncate font-medium text-xl leading-snug text-foreground sm:text-2xl">
+          {title.trim() || messages.titleLabel}
+        </h1>
         <div className="flex items-center gap-1">
           {article === null ? null : (
             <DeleteAction
@@ -214,13 +214,11 @@ export function ArticleEditor(props: ArticleEditorProps) {
             <Save />
           </Button>
         </div>
-      </div>
+      </header>
 
-      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[3fr_2fr]">
-        <label className="grid gap-1.5" htmlFor="article-title">
-          <span className="font-mono text-[10px] tracking-widest text-muted-foreground uppercase">
-            {messages.titleLabel}
-          </span>
+      <div className="article-editor-fields" data-visibility={article !== null}>
+        <label className="article-editor-field" htmlFor="article-title">
+          <span>{messages.titleLabel}</span>
           <Input
             className="h-8 px-2.5"
             autoFocus
@@ -231,10 +229,8 @@ export function ArticleEditor(props: ArticleEditorProps) {
             value={title}
           />
         </label>
-        <label className="grid gap-1.5" htmlFor="article-tags">
-          <span className="font-mono text-[10px] tracking-widest text-muted-foreground uppercase">
-            {messages.tagsLabel}
-          </span>
+        <label className="article-editor-field" htmlFor="article-tags">
+          <span>{messages.tagsLabel}</span>
           <Input
             className="h-8 px-2.5"
             disabled={saving}
@@ -245,16 +241,32 @@ export function ArticleEditor(props: ArticleEditorProps) {
             value={tags}
           />
         </label>
-      </div>
-
-      <div className="mt-3">
-        <div className="grid gap-1.5">
-          <label
-            className="text-muted-foreground text-[0.6875rem] font-medium tracking-widest uppercase"
-            htmlFor="article-summary"
-          >
-            {messages.summaryLabel}
+        {article === null ? null : (
+          <label className="article-editor-field" htmlFor="article-visibility">
+            <span>{messages.visibility}</span>
+            <Select
+              disabled={saving}
+              value={visibility}
+              items={[
+                { value: "public", label: messages.public },
+                { value: "private", label: messages.private },
+              ]}
+              onValueChange={(value) => {
+                if (value !== null) setVisibility(visibilitySchema.parse(value));
+              }}
+            >
+              <SelectTrigger id="article-visibility" size="sm" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="public">{messages.public}</SelectItem>
+                <SelectItem value="private">{messages.private}</SelectItem>
+              </SelectContent>
+            </Select>
           </label>
+        )}
+        <label className="article-editor-field article-editor-summary" htmlFor="article-summary">
+          <span>{messages.summaryLabel}</span>
           <Input
             className="h-8 px-2.5"
             disabled={saving}
@@ -263,35 +275,8 @@ export function ArticleEditor(props: ArticleEditorProps) {
             placeholder={messages.summaryHint}
             value={summary}
           />
-        </div>
-      </div>
-
-      {article === null ? null : (
-        <label className="mt-3 grid max-w-40 gap-1.5" htmlFor="article-visibility">
-          <span className="font-mono text-[10px] tracking-widest text-muted-foreground uppercase">
-            {messages.visibility}
-          </span>
-          <Select
-            disabled={saving}
-            value={visibility}
-            items={[
-              { value: "public", label: messages.public },
-              { value: "private", label: messages.private },
-            ]}
-            onValueChange={(value) => {
-              if (value !== null) setVisibility(visibilitySchema.parse(value));
-            }}
-          >
-            <SelectTrigger id="article-visibility" size="sm" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="public">{messages.public}</SelectItem>
-              <SelectItem value="private">{messages.private}</SelectItem>
-            </SelectContent>
-          </Select>
         </label>
-      )}
+      </div>
 
       {error === null ? null : (
         <p className="text-destructive mt-4 text-sm" role="alert">
@@ -299,56 +284,12 @@ export function ArticleEditor(props: ArticleEditorProps) {
         </p>
       )}
 
-      <div className="mt-4 overflow-hidden rounded-lg border bg-background">
-        <div
-          className="flex items-center gap-1 border-b bg-muted/40 p-1"
-          role="group"
-          aria-label={messages.editorMode}
-        >
-          <Button
-            size="sm"
-            variant={editorMode === "preview" ? "secondary" : "ghost"}
-            aria-pressed={editorMode === "preview"}
-            disabled={saving}
-            onClick={() => setEditorMode("preview")}
-          >
-            <Eye className="size-4" />
-            {messages.preview}
-          </Button>
-          <Button
-            size="sm"
-            variant={editorMode === "source" ? "secondary" : "ghost"}
-            aria-pressed={editorMode === "source"}
-            disabled={saving}
-            onClick={() => setEditorMode("source")}
-          >
-            <Code2 className="size-4" />
-            {messages.markdownSource}
-          </Button>
-        </div>
-        {editorMode === "preview" ? (
-          <Suspense fallback={null}>
-            <MarkdownPreview
-              markdown={markdown}
-              label={messages.preview}
-              failure={messages.previewFailed}
-            />
-          </Suspense>
-        ) : null}
-        {editorMode === "source" ? (
-          <textarea
-            aria-label={messages.markdownSource}
-            className="article-writing-area block w-full resize-y bg-background p-4 font-mono text-foreground outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:p-5"
-            disabled={saving}
-            spellCheck={false}
-            placeholder={messages.writePlaceholder}
-            value={markdown}
-            onChange={(event) => {
-              setMarkdown(event.target.value);
-            }}
-          />
-        ) : null}
-      </div>
+      <ArticleEditorWorkspace
+        disabled={saving}
+        markdown={markdown}
+        messages={messages}
+        onChange={setMarkdown}
+      />
 
       <AlertDialog onOpenChange={setDiscardOpen} open={discardOpen}>
         <AlertDialogContent>

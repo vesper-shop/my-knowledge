@@ -62,6 +62,7 @@ export type InterfaceMessages = {
     openImage: string;
     closeImage: string;
     showImage: string;
+    hideImage: string;
     codeCopied: string;
     codeCopyFailed: string;
     edit: string;
@@ -83,7 +84,6 @@ export type InterfaceMessages = {
     deleteNotFound: string;
     deleteFailed: string;
     stale: string;
-    editorMode: string;
     preview: string;
     markdownSource: string;
     previewFailed: string;

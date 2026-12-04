@@ -59,6 +59,7 @@ it("uses the selected catalog in the real article renderer", async () => {
       openImage: "View larger image",
       closeImage: "Close image",
       showImage: "Show image",
+      hideImage: "Hide image",
       codeCopied: "Code copied",
       codeCopyFailed: "Copy failed",
       renderingDiagram: "Rendering",
