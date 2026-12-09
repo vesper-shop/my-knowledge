@@ -760,7 +760,52 @@ main:focus {
   visibility: visible;
 }
 
+.article-music {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  z-index: 40;
+  display: flex;
+  max-width: calc(100vw - 2rem);
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.1875rem;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--background) 85%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--muted-foreground);
+  font-size: var(--text-small);
+}
+.article-music-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: background var(--duration-fast) ease-out;
+}
+.article-music-button:hover {
+  background: color-mix(in srgb, var(--primary) 12%, var(--background));
+}
+.article-music-button svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.article-music-title {
+  overflow: hidden;
+  padding-inline: 0.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 @media (min-width: 68rem) {
+  .article-music {
+    right: 1.5rem;
+  }
   .article-reading-actions {
     position: fixed;
     top: 50%;
@@ -776,7 +821,7 @@ main:focus {
   .article-top {
     position: fixed;
     right: 1rem;
-    bottom: calc(1.5rem + env(safe-area-inset-bottom));
+    bottom: calc(4.5rem + env(safe-area-inset-bottom));
     z-index: 40;
     width: 2.5rem;
     height: 2.5rem;

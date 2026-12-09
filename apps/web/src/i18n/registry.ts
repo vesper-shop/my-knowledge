@@ -70,6 +70,10 @@ export type InterfaceMessages = {
     edit: string;
     contents: string;
     backToTop: string;
+    music: string;
+    playMusic: string;
+    pauseMusic: string;
+    nextTrack: string;
     titleLabel: string;
     bodyLabel: string;
     tagsLabel: string;

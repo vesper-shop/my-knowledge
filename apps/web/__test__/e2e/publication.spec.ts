@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 
 import { serveMedia } from "./media";
@@ -46,6 +47,38 @@ for (const [browserLocale, language, nextLanguage, button] of [
     });
   });
 }
+
+test("plays a random calm track from the floating music pill", async ({ page }, testInfo) => {
+  await page.route("https://img.you-find.me/minecraft/music/game/*.ogg", async (route) =>
+    route.fulfill({
+      contentType: "audio/mpeg",
+      body: await readFile(new URL("../fixtures/media/audio.mp3", import.meta.url)),
+    }),
+  );
+  await page.goto("/articles/11111111-1111-4111-8111-111111111111");
+  const music = page.getByRole("group", { name: "背景音乐" });
+  const audio = music.locator("audio");
+  await music.getByRole("button", { name: "播放背景音乐" }).click();
+  await expect(music.getByRole("button", { name: "暂停背景音乐" })).toBeVisible();
+  await expect(audio).toHaveAttribute("src", /\/minecraft\/music\/game\/\w+\.ogg$/u);
+  const first = await audio.getAttribute("src");
+  await music.getByRole("button", { name: "下一首" }).click();
+  await expect.poll(() => audio.getAttribute("src")).not.toBe(first);
+  const viewport = page.viewportSize();
+  const box = await music.boundingBox();
+  if (!viewport || !box) throw new Error("Music pill was not measurable");
+  expect(viewport.width - box.x - box.width).toBeLessThan(25);
+  expect(viewport.height - box.y - box.height).toBeLessThan(25);
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight }));
+  const top = await page.locator(".article-top").boundingBox();
+  if (!top) throw new Error("Back to top was not measurable");
+  expect(top.y + top.height <= box.y || top.x + top.width <= box.x).toBe(true);
+  await page.screenshot({ path: testInfo.outputPath("music-pill.png") });
+  await music.getByRole("button", { name: "暂停背景音乐" }).click();
+  await expect(music.getByRole("button", { name: "播放背景音乐" })).toBeVisible();
+  const accessibility = await new AxeBuilder({ page }).include(".article-music").analyze();
+  expect(accessibility.violations).toEqual([]);
+});
 
 test("uses readable article typography without decorative icons", async ({ page }, testInfo) => {
   await page.goto("/articles/11111111-1111-4111-8111-111111111111?from=explore#content");

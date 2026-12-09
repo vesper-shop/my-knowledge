@@ -568,7 +568,7 @@ test("aligns article, link, audio and video cards at every supported width", asy
   await page.goto(`/articles/${article.id}`);
   await expect(page.locator(".markdown-article-list strong")).toHaveCount(4);
   await expect(page.locator(".markdown-body")).not.toContainText("Article unavailable");
-  await page.locator("audio, video").evaluateAll((players) => {
+  await page.locator(".markdown-body :is(audio, video)").evaluateAll((players) => {
     for (const player of players) {
       if (player instanceof HTMLMediaElement) {
         player.preload = "metadata";
@@ -579,7 +579,7 @@ test("aligns article, link, audio and video cards at every supported width", asy
   await expect
     .poll(() =>
       page
-        .locator("audio, video")
+        .locator(".markdown-body :is(audio, video)")
         .evaluateAll((players) =>
           players.every((player) => player instanceof HTMLMediaElement && player.readyState >= 2),
         ),

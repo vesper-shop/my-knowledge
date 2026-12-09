@@ -29,6 +29,7 @@ import {
   ArticleReturnLink,
 } from "@/articles/components/article-navigation-actions";
 import { ArticleOutline } from "@/articles/components/article-outline";
+import { AmbientMusic } from "@/articles/components/ambient-music";
 import { BackToTop } from "@/articles/components/back-to-top";
 import { articleOpenGraphVersion } from "@/articles/components/article-open-graph-card";
 import { ArticlePager } from "@/articles/components/article-pager";
@@ -279,6 +280,7 @@ function ArticlePage() {
         <ReferencePosition key={`${page.id}:${page.locale}`} />
         <ArticleOutline headings={page.outline} label={i18n.messages.article.contents} />
       </article>
+      <AmbientMusic messages={i18n.messages.article} />
     </div>
   );
 }
