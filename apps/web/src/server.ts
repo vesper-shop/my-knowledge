@@ -1,6 +1,7 @@
 import handler from "@tanstack/react-start/server-entry";
 
 import { readIndex } from "@/articles";
+import { withRequestScope } from "@/request";
 import { resolveInterfaceI18n } from "./i18n/registry";
 import { apiDocumentationUrl } from "./shell/site";
 
@@ -30,48 +31,50 @@ async function render(request: Request, url: URL) {
   return response;
 }
 
+async function serve(request: Request, env: CloudflareEnv, ctx: ExecutionContext) {
+  const url = new URL(request.url);
+  if (request.method === "GET" && url.pathname === "/__void/ready")
+    return Response.json(
+      { ready: true, versionId: env.CF_VERSION_METADATA.id },
+      { headers: { "cache-control": "no-store" } },
+    );
+  const articleId = url.pathname.startsWith("/articles/")
+    ? url.pathname.slice("/articles/".length)
+    : null;
+  if (
+    request.method !== "GET" ||
+    request.headers.has("cookie") ||
+    (url.pathname !== "/" && (articleId === null || articleId === "" || articleId.includes("/")))
+  )
+    return render(request, url);
+  const { articles } = await readIndex(env);
+  if (
+    articleId !== null &&
+    !articles.some((row) => row.id === articleId && row.visibility === "public")
+  )
+    return render(request, url);
+  const version = `${articles.length}-${articles.reduce((latest, row) => (row.updatedAt > latest ? row.updatedAt : latest), "")}`;
+  const locale = resolveInterfaceI18n(undefined, request.headers.get("accept-language")).code;
+  const key = new URL(url);
+  key.searchParams.set("__version", version);
+  key.searchParams.set("__deployment", env.CF_VERSION_METADATA.id);
+  key.searchParams.set("__locale", locale);
+  const pages = await caches.open("pages");
+  const cached = await pages.match(key);
+  if (cached) {
+    const hit = new Response(cached.body, cached);
+    hit.headers.set("Cache-Control", "private, no-cache");
+    return hit;
+  }
+  const response = await render(request, url);
+  if (response.status !== 200 || response.headers.has("set-cookie")) return response;
+  const stored = new Response(response.clone().body, response);
+  stored.headers.set("Cache-Control", "public, max-age=86400");
+  ctx.waitUntil(pages.put(key, stored));
+  response.headers.set("Cache-Control", "private, no-cache");
+  return response;
+}
+
 export default {
-  async fetch(request, env, ctx) {
-    const url = new URL(request.url);
-    if (request.method === "GET" && url.pathname === "/__void/ready")
-      return Response.json(
-        { ready: true, versionId: env.CF_VERSION_METADATA.id },
-        { headers: { "cache-control": "no-store" } },
-      );
-    const articleId = url.pathname.startsWith("/articles/")
-      ? url.pathname.slice("/articles/".length)
-      : null;
-    if (
-      request.method !== "GET" ||
-      request.headers.has("cookie") ||
-      (url.pathname !== "/" && (articleId === null || articleId === "" || articleId.includes("/")))
-    )
-      return render(request, url);
-    const { articles } = await readIndex(env);
-    if (
-      articleId !== null &&
-      !articles.some((row) => row.id === articleId && row.visibility === "public")
-    )
-      return render(request, url);
-    const version = `${articles.length}-${articles.reduce((latest, row) => (row.updatedAt > latest ? row.updatedAt : latest), "")}`;
-    const locale = resolveInterfaceI18n(undefined, request.headers.get("accept-language")).code;
-    const key = new URL(url);
-    key.searchParams.set("__version", version);
-    key.searchParams.set("__deployment", env.CF_VERSION_METADATA.id);
-    key.searchParams.set("__locale", locale);
-    const pages = await caches.open("pages");
-    const cached = await pages.match(key);
-    if (cached) {
-      const hit = new Response(cached.body, cached);
-      hit.headers.set("Cache-Control", "private, no-cache");
-      return hit;
-    }
-    const response = await render(request, url);
-    if (response.status !== 200 || response.headers.has("set-cookie")) return response;
-    const stored = new Response(response.clone().body, response);
-    stored.headers.set("Cache-Control", "public, max-age=86400");
-    ctx.waitUntil(pages.put(key, stored));
-    response.headers.set("Cache-Control", "private, no-cache");
-    return response;
-  },
+  fetch: (request, env, ctx) => withRequestScope(() => serve(request, env, ctx)),
 } satisfies ExportedHandler<CloudflareEnv>;

@@ -25,9 +25,6 @@ vi.mock("cloudflare:workers", () => ({
     KNOWLEDGE_BUCKET: { get: reads.object },
   },
 }));
-vi.mock("@tanstack/react-start/server", () => ({
-  getRequest: () => new Request("https://knowledge.example.com"),
-}));
 vi.mock("@/articles/persistence/store", () => ({
   readIndex: async () => {
     const article = await reads.row();

@@ -11,6 +11,7 @@
     "format": "vp fmt",
     "lint": "vp lint",
     "test": "vp test",
+    "coverage": "vp test --run --coverage",
     "test:mcp": "pnpm --filter @my-knowledge/web test:mcp",
     "test:e2e": "pnpm --filter @my-knowledge/web build:test && playwright test",
     "test:performance": "pnpm --filter @my-knowledge/web build:test && playwright test --config performance.config.ts",
@@ -23,6 +24,7 @@
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "@vitest/coverage-v8": "5.1.2",
     "typescript": "7.0.2",
     "vite-plus": "1.10.0"
   },

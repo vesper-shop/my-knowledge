@@ -11,6 +11,8 @@ const sessionSchema = z.object({
   profile: profileSchema.nullable(),
 });
 
+let session: Promise<z.output<typeof sessionSchema>> | null = null;
+
 export function useOwner() {
   const [state, setState] = useState<{
     isPending: boolean;
@@ -18,9 +20,11 @@ export function useOwner() {
     profile: z.output<typeof profileSchema> | null;
   }>({ isPending: true, owner: false, profile: null });
   useEffect(() => {
-    void fetch("/api/auth/session")
-      .then(async (response) => sessionSchema.parse(await response.json()))
-      .then(({ owner, profile }) => setState({ isPending: false, owner, profile }));
+    if (!session)
+      session = fetch("/api/auth/session").then(async (response) =>
+        sessionSchema.parse(await response.json()),
+      );
+    void session.then(({ owner, profile }) => setState({ isPending: false, owner, profile }));
   }, []);
   return state;
 }

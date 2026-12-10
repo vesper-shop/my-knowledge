@@ -119,6 +119,15 @@ test("searches private articles by keyword without exposing them anonymously", a
   }
 });
 
+test("rejects invalid tag filters as owner input errors", async ({ page }) => {
+  for (const path of ["/api/tags?parent=bad%20tag", "/api/articles?tags=bad%20tag"]) {
+    const response = await page.request.get(path);
+    expect(response.status(), path).toBe(422);
+  }
+  const tags = await page.request.get("/api/tags?parent=engineering");
+  expect(tags.status()).toBe(200);
+});
+
 test("shows owner-only knowledge, visibility, and deletion controls", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("combobox")).toHaveCount(0);

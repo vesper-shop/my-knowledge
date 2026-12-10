@@ -1,3 +1,4 @@
+import { MAX_TAGS, tagSchema } from "@my-knowledge/content";
 import { z } from "zod";
 
 const expectedHashSchema = z.string().regex(/^[a-f0-9]{64}$/u);
@@ -34,7 +35,7 @@ export const articleListQuerySchema = z.object({
         .map((tag) => tag.trim())
         .filter(Boolean),
     )
-    .pipe(z.array(z.string().min(1)).max(5)),
+    .pipe(z.array(tagSchema).max(MAX_TAGS)),
   cursor: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(100).default(20),
 });

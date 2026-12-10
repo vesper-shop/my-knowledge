@@ -1,3 +1,4 @@
+import { MAX_TAGS, tagSchema } from "@my-knowledge/content";
 import { z } from "zod";
 
 import { searchArticles } from "@/articles";
@@ -58,7 +59,7 @@ export async function getArticleOperation(
 
 export const listArticlesInput = z.object({
   visibility: z.enum(["private", "public"]).optional(),
-  tags: z.array(z.string().min(1)).max(5).default([]),
+  tags: z.array(tagSchema).max(MAX_TAGS).default([]),
   cursor: z.string().optional(),
   limit: z.number().int().min(1).max(100).default(20),
 });
@@ -141,7 +142,7 @@ export async function searchArticlesOperation(
   });
 }
 
-export const listTagsInput = z.object({ parent: z.string().min(1).optional() });
+export const listTagsInput = z.object({ parent: tagSchema.optional() });
 
 export async function listTagsOperation(env: CloudflareEnv, input: z.infer<typeof listTagsInput>) {
   return result({ tags: await listOwnerTags(env, input.parent) });

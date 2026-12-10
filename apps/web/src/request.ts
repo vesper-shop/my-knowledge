@@ -1,17 +1,22 @@
-import { getRequest } from "@tanstack/react-start/server";
+import { AsyncLocalStorage } from "node:async_hooks";
 
 type CacheNode<Result> = { result?: { value: Result }; next: Map<unknown, CacheNode<Result>> };
+
+const scopes = new AsyncLocalStorage<object>();
+
+export const withRequestScope = <Result>(handle: () => Promise<Result>) => scopes.run({}, handle);
 
 export function requestCache<Args extends unknown[], Result>(
   operation: (...args: Args) => Result,
 ): (...args: Args) => Result {
-  const requests = new WeakMap<Request, CacheNode<Result>>();
+  const requests = new WeakMap<object, CacheNode<Result>>();
   return (...args) => {
-    const request = getRequest();
-    let node = requests.get(request);
+    const scope = scopes.getStore();
+    if (!scope) return operation(...args);
+    let node = requests.get(scope);
     if (!node) {
       node = { next: new Map() };
-      requests.set(request, node);
+      requests.set(scope, node);
     }
     for (const argument of args) {
       let child = node.next.get(argument);

@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
+import { tagSchema } from "@my-knowledge/content";
 import { z } from "zod";
 
 import { listOwnerTags } from "@/articles/service";
 import { isOwnerRequest, unauthorizedResponse } from "@/auth/owner";
 
-const tagQuerySchema = z.object({ parent: z.string().min(1).optional() });
+const tagQuerySchema = z.object({ parent: tagSchema.optional() });
 
 async function listTags({ request }: { request: Request }) {
   if (!(await isOwnerRequest(request))) {

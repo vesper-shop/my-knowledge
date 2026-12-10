@@ -14,9 +14,6 @@ const principal = vi.hoisted(() => vi.fn());
 vi.mock("cloudflare:workers", () => ({
   env: { SITE_URL: "https://knowledge.you-find.me", KNOWLEDGE_CACHE: repositoryCache },
 }));
-vi.mock("@tanstack/react-start/server", () => ({
-  getRequest: () => new Request("https://knowledge.you-find.me"),
-}));
 vi.mock("../../../src/auth/owner", () => ({ getPrincipal: principal }));
 vi.mock("../../../src/articles/persistence/document", () => ({ getArticleRow: articleRow }));
 

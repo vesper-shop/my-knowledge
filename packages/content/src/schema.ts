@@ -2,6 +2,10 @@ import { z } from "zod";
 
 export const MAX_TAGS = 5;
 
+export const tagSchema = z
+  .string()
+  .regex(/^[\p{L}\p{N}][\p{L}\p{N}_-]*(?:\/[\p{L}\p{N}_-]+)*$/u, "Invalid tag");
+
 export const visibilitySchema = z.enum(["private", "public"]);
 export const translationLocaleSchema = z.enum(["en", "ja"]);
 

@@ -14,6 +14,7 @@ export {
   articleTextSchema,
   jsonCanvasSchema,
   MAX_TAGS,
+  tagSchema,
   translationLocaleSchema,
   visibilitySchema,
   type Article,
@@ -25,7 +26,7 @@ export {
   type TranslationLocale,
   type Visibility,
 } from "./schema";
-export { canonicalizeTags, isDailyArticle, validateTagSyntax } from "./tags";
+export { canonicalizeTags, isDailyArticle } from "./tags";
 export { markdownParser } from "./markdown";
 
 export { createEmojiCatalog, imageEmojis, type EmojiPack, type ImageEmoji } from "./emoji";

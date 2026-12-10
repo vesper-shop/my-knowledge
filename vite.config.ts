@@ -62,6 +62,11 @@ export default defineConfig({
   test: {
     include: ["**/*.test.ts", "**/*.test.tsx"],
     server: { deps: { inline: ["react-tweet", "workers-og"] } },
+    coverage: {
+      include: ["apps/web/src/**/*.ts", "packages/*/src/**/*.ts"],
+      exclude: ["**/*.d.ts", "apps/web/src/routeTree.gen.ts"],
+      thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+    },
   },
   run: {
     cache: true,

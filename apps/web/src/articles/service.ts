@@ -1,4 +1,4 @@
-import { canonicalizeTags, type Visibility } from "@my-knowledge/content";
+import type { Visibility } from "@my-knowledge/content";
 
 import { InvalidArticleInputError } from "./input-error";
 import { getArticleById } from "./persistence/document";
@@ -24,9 +24,7 @@ export async function listOwnerArticles(env: CloudflareEnv, input: ArticleListQu
 export async function listOwnerTags(env: CloudflareEnv, parent: string | undefined) {
   const tags = await listTags(env, "owner");
   if (parent === undefined) return tags;
-  const normalizedParent = canonicalizeTags([parent])[0];
-  if (!normalizedParent) throw new InvalidArticleInputError();
-  const prefix = `${normalizedParent.toLocaleLowerCase("en-US")}/`;
+  const prefix = `${parent.toLocaleLowerCase("en-US")}/`;
   return tags.filter((tag) => tag.path.toLocaleLowerCase("en-US").startsWith(prefix));
 }
 

@@ -1,6 +1,8 @@
 import { translationLocaleSchema, visibilitySchema } from "@my-knowledge/content";
 import { z } from "zod";
 
+import { requestCache } from "@/request";
+
 const INDEX_KEY = "knowledge/index.json";
 const ATTEMPTS = 5;
 
@@ -38,9 +40,9 @@ async function load(bucket: R2Bucket) {
   return { index: indexSchema.parse(await object.json()), etag: object.etag };
 }
 
-export async function readIndex(env: CloudflareEnv): Promise<ArticleIndex> {
-  return (await load(env.KNOWLEDGE_BUCKET)).index;
-}
+export const readIndex = requestCache(
+  async (env: CloudflareEnv): Promise<ArticleIndex> => (await load(env.KNOWLEDGE_BUCKET)).index,
+);
 
 async function change<T>(
   env: CloudflareEnv,
