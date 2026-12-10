@@ -6,7 +6,7 @@ autoInstallPeers: false
 
 overrides:
   react: "19.3.1"
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
   react-dom: "19.3.1"
 
 allowBuilds:
@@ -15,14 +15,3 @@ allowBuilds:
   workerd: true
 
 minimumReleaseAge: 1440
-
-minimumReleaseAgeExclude:
-  - void@1.14.0
-  - "@void/deploy-cloudflare@1.14.0"
-  - "@void/deploy-core@1.14.0"
-  - "@void/edge@1.14.0"
-  - "@void/isr@1.14.0"
-  - "@void/platform@1.14.0"
-  - "@cloudflare/runtime-types@1.0.1"
-  - "@cloudflare/vite-plugin@2.0.1"
-  - miniflare@5.20261207.1
